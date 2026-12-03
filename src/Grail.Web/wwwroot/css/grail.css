@@ -231,6 +231,7 @@ html.light {
   --shadow-lg: 0 20px 48px rgba(21, 24, 30, 0.14);
 }
 
+@layer components {
 /* ==========================================================================
    2. Base
    ========================================================================== */
@@ -2894,6 +2895,7 @@ html.light .grail-theme-toggle .grail-theme-icon-moon {
   .grail-search-trigger {
     min-height: 44px;
   }
+}
 }
 
 @media (prefers-reduced-motion: reduce) {
