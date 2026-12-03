@@ -1,0 +1,28 @@
+# Build outputs
+bin/
+obj/
+out/
+publish/
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# IDEs and editors
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+*~
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Local agent/tooling workspaces
+.omagy/
+.agents/
+.superpowers/
