@@ -1,2 +1,5 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Grail.Core/Grail.Core.csproj" />
+  </Folder>
 </Solution>
