@@ -159,6 +159,8 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
         Assert.Contains("data-sandbox-lang=\"python\"", html);
         Assert.Contains("id=\"sandbox-code-editor\"", html);
         Assert.Contains("id=\"sandbox-canvas\"", html);
+        Assert.Contains("class=\"grail-code-header\"", html);
+        Assert.DoesNotContain("grail-codeblock-header", html);
     }
 
     [Fact]
@@ -175,6 +177,7 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
         var html = await resp.Content.ReadAsStringAsync();
         Assert.Contains("theme-init", html);
         Assert.Contains("data-theme-toggle", html);
+        Assert.Contains("data-sidebar-close", html);
         Assert.Contains("id=\"grail-live-region\"", html);
         Assert.Contains("aria-live=\"polite\"", html);
         Assert.Contains("class=\"grail-skip-link\"", html);

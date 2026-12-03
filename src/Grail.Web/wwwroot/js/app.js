@@ -38,24 +38,41 @@ function setSidebarOpen(open, restoreFocus = false) {
     }
 }
 
-function trapModalFocus(e) {
-    const modal = document.getElementById('grail-search-modal');
-    if (!modal || !modal.classList.contains('open') || e.key !== 'Tab') return;
+function trapContainerFocus(e, container) {
+    if (!container || !container.classList.contains('open') || e.key !== 'Tab') return;
 
     const focusables = Array.from(
-        modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
     ).filter((el) => el instanceof HTMLElement && el.offsetParent !== null);
 
     if (focusables.length === 0) return;
 
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
+    if (!container.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+    }
+
     if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
     } else if (!e.shiftKey && document.activeElement === last) {
         e.preventDefault();
         first.focus();
+    }
+}
+
+function trapActiveOverlayFocus(e) {
+    const modal = document.getElementById('grail-search-modal');
+    if (modal?.classList.contains('open')) {
+        trapContainerFocus(e, modal);
+        return;
+    }
+    const sidebar = document.getElementById('grail-sidebar');
+    if (sidebar?.classList.contains('open')) {
+        trapContainerFocus(e, sidebar);
     }
 }
 
@@ -92,18 +109,29 @@ function initGlobalListeners() {
     globalListenersAttached = true;
 
     document.addEventListener('keydown', (e) => {
-        trapModalFocus(e);
+        trapActiveOverlayFocus(e);
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
             closeAllNavDropdowns(false);
             openSearchModal();
         } else if (e.key === 'Escape') {
-            closeSearchModal();
-            closeAllNavDropdowns(true);
+            const modal = document.getElementById('grail-search-modal');
             const sb = document.getElementById('grail-sidebar');
-            if (sb?.classList.contains('open')) {
+            if (modal?.classList.contains('open')) {
+                closeSearchModal();
+            } else if (activeNavGroup) {
+                closeAllNavDropdowns(true);
+            } else if (sb?.classList.contains('open')) {
                 setSidebarOpen(false, true);
             }
+        }
+    });
+
+    document.addEventListener('focusin', (e) => {
+        if (!activeNavGroup) return;
+        const activeItem = document.querySelector(`.grail-nav-item[data-nav-group="${activeNavGroup}"]`);
+        if (activeItem && e.target instanceof Node && !activeItem.contains(e.target)) {
+            closeAllNavDropdowns(false);
         }
     });
 
@@ -129,6 +157,11 @@ function initGlobalListeners() {
             closeAllNavDropdowns(false);
         } else if (activeNavGroup && !target.closest('.grail-nav-item')) {
             closeAllNavDropdowns(false);
+        }
+
+        if (target.closest('[data-sidebar-close]')) {
+            setSidebarOpen(false, true);
+            return;
         }
 
         if (target.closest('[data-sidebar-toggle]')) {
@@ -245,7 +278,9 @@ function openSearchModal() {
     const input = document.getElementById('grail-search-input');
     if (!modal || !input) return;
 
-    lastFocusBeforeModal = document.activeElement;
+    if (!modal.classList.contains('open')) {
+        lastFocusBeforeModal = document.activeElement;
+    }
     modal.classList.add('open');
     input.focus();
     input.select();
@@ -302,8 +337,11 @@ function renderSearchResults(container, items) {
         empty.style.border = 'none';
         empty.textContent = 'No matching entries found in The Grail.';
         container.appendChild(empty);
+        announce('No matching entries found.');
         return;
     }
+
+    announce(`${items.length} search ${items.length === 1 ? 'result' : 'results'} found.`);
 
     for (const item of items) {
         const a = document.createElement('a');
@@ -361,6 +399,7 @@ async function handleBookmarkToggle(btn) {
         btn.textContent = active ? '★ Bookmarked' : '☆ Bookmark';
         btn.setAttribute('aria-pressed', String(active));
         btn.classList.toggle('grail-btn-primary', active);
+        announce(active ? 'Added to bookmarks.' : 'Removed from bookmarks.');
     }
 }
 
@@ -551,9 +590,32 @@ function syncThemeToggle() {
     });
 }
 
+function syncThemeFromStorage() {
+    let theme = getCurrentTheme();
+    try {
+        const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+        if (stored === 'light' || stored === 'dark') {
+            theme = stored;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            theme = 'light';
+        }
+    } catch {
+        // Keep current DOM theme
+    }
+
+    const isLight = theme === 'light';
+    document.documentElement.classList.toggle('light', isLight);
+    document.documentElement.classList.toggle('dark', !isLight);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+        meta.setAttribute('content', isLight ? '#F7F6F2' : '#0B0D10');
+    }
+    syncThemeToggle();
+}
+
 function initPageModules() {
     initGlobalListeners();
-    syncThemeToggle();
+    syncThemeFromStorage();
     initSearchInput();
     closeAllNavDropdowns(false);
     setSidebarOpen(false, false);

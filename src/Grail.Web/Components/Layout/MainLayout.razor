@@ -1,17 +1,20 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
 <div class="grail-shell">
     <a href="#grail-main" class="grail-skip-link">Skip to main content</a>
 
     <!-- Mobile slide-in navigation drawer (hidden on desktop above 960px) -->
     <aside id="grail-sidebar" class="grail-sidebar" aria-label="Mobile Navigation">
-        <a href="/" class="grail-brand">
-            <div class="grail-brand-crest" aria-hidden="true">G</div>
-            <div>
-                <div class="grail-brand-title">The Grail</div>
-                <div class="grail-brand-sub">Game Dev Reference</div>
-            </div>
-        </a>
+        <div class="grail-sidebar-header">
+            <a href="/" class="grail-brand">
+                <div class="grail-brand-crest" aria-hidden="true">G</div>
+                <div>
+                    <div class="grail-brand-title">The Grail</div>
+                    <div class="grail-brand-sub">Game Dev Reference</div>
+                </div>
+            </a>
+            <button type="button" class="grail-btn grail-btn-sm" data-sidebar-close aria-label="Close navigation menu">Close</button>
+        </div>
         <NavMenu IsMobileDrawer="true" />
         <div class="grail-sidebar-footer">
             <span>.NET 10 LTS</span>

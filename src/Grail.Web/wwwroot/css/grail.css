@@ -38,7 +38,7 @@ html.dark {
   --border-subtle: #21262e;
   --border-default: #292f38;
   --border-strong: #39424f;
-  --border-control: #4a5565;
+  --border-control: #5e6a7d;
 
   /* Text hierarchy (WCAG AA >= 4.8:1 across #0B0D10 -> #181D24) */
   --text-primary: #f0f0ec;
@@ -188,12 +188,12 @@ html.light {
   --nav-active-bg: rgba(138, 102, 32, 0.12);
   --nav-hover-bg: rgba(21, 24, 30, 0.05);
 
-  --accent: #8a6620;
-  --accent-hover: #735316;
-  --accent-subtle: rgba(138, 102, 32, 0.11);
-  --accent-border: rgba(138, 102, 32, 0.38);
+  --accent: #785717;
+  --accent-hover: #5e430f;
+  --accent-subtle: rgba(120, 87, 23, 0.11);
+  --accent-border: rgba(120, 87, 23, 0.38);
   --on-accent: #ffffff;
-  --focus-ring: #8a6620;
+  --focus-ring: #785717;
 
   --pill-bg: #15181e;
   --pill-text: #f7f6f2;
@@ -501,7 +501,7 @@ a:hover {
   border-bottom: 1px solid var(--border-subtle);
   padding: 0 var(--gutter);
   display: grid;
-  grid-template-columns: auto minmax(140px, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-4);
   position: sticky;
@@ -609,8 +609,7 @@ a:hover {
 }
 
 .grail-nav-item:hover > .grail-nav-hover-menu,
-.grail-nav-item.open > .grail-nav-hover-menu,
-.grail-nav-item:focus-within > .grail-nav-hover-menu {
+.grail-nav-item.open > .grail-nav-hover-menu {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -687,7 +686,7 @@ a:hover {
   min-width: 0;
   padding: 0 var(--space-3) 0 var(--space-4);
   background: var(--bg-secondary);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-pill);
   color: var(--text-muted);
   font-family: var(--font-sans);
@@ -3018,6 +3017,14 @@ html.light .grail-theme-toggle .grail-theme-icon-sun {
 
 html.light .grail-theme-toggle .grail-theme-icon-moon {
   display: inline-block;
+}
+
+.grail-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-right: var(--space-3);
 }
 
 /* Comfortable touch targets on narrow mobile screens (WCAG 2.2 Target Size) */
