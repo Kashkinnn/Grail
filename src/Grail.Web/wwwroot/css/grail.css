@@ -253,13 +253,13 @@ html, body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
 
 h1, h2, h3, h4 {
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.02em;
 }
 
@@ -1676,8 +1676,8 @@ input[type="range"] {
   display: table;
   min-width: 100%;
   font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 0.84375rem;
+  line-height: 1.72;
   tab-size: 4;
 }
 
@@ -1750,8 +1750,9 @@ input[type="range"] {
 
 .grail-prose {
   color: var(--text-secondary);
-  max-width: 70ch;
-  line-height: 1.7;
+  max-width: var(--prose-max);
+  font-size: var(--text-base);
+  line-height: 1.72;
 }
 
 .grail-prose h2,
@@ -1760,7 +1761,7 @@ input[type="range"] {
   color: var(--text-primary);
   margin-top: var(--space-8);
   margin-bottom: var(--space-3);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.015em;
   line-height: 1.3;
 }
@@ -1769,9 +1770,13 @@ input[type="range"] {
   margin-top: 0;
 }
 
-.grail-prose h2 { font-size: var(--text-lg); }
-.grail-prose h3 { font-size: var(--text-base); }
-.grail-prose h4 { font-size: var(--text-sm); }
+.grail-prose h2 {
+  font-size: 1.3125rem;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.grail-prose h3 { font-size: 1.125rem; }
+.grail-prose h4 { font-size: var(--text-base); }
 
 .grail-prose p,
 .grail-prose ul,
@@ -1781,7 +1786,7 @@ input[type="range"] {
 }
 
 .grail-prose li + li {
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 .grail-prose strong {
@@ -1801,8 +1806,10 @@ input[type="range"] {
 
 .grail-prose blockquote {
   margin: 0 0 var(--space-4);
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--border-strong);
+  padding: var(--space-2) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--bg-secondary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   color: var(--text-secondary);
 }
 
@@ -1817,12 +1824,18 @@ input[type="range"] {
   overflow-x: auto;
   border-collapse: collapse;
   font-size: var(--text-sm);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.grail-prose th {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
 }
 
 .grail-prose th,
 .grail-prose td {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-default);
   text-align: left;
 }
