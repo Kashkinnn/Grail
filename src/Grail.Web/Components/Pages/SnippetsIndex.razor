@@ -1,0 +1,175 @@
+@page "/resources/snippets"
+@inject ISnippetRepository SnippetRepo
+@inject IResourceCatalogService ResourceCatalog
+
+<PageTitle>THE GRAIL — Code Snippets</PageTitle>
+
+<Breadcrumbs Items="@([("Code Snippets", null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <div class="grail-section-num">Resources · Reusable code</div>
+        <h1 class="grail-page-title">Code Snippets</h1>
+        <p class="grail-page-subtitle">
+            Copy-ready, allocation-conscious utility functions, accumulators, pools, spatial grids, and input buffers with setup notes.
+        </p>
+    </div>
+</div>
+
+<section class="grail-section">
+    <div class="grail-framer-grid">
+        @foreach (var s in _snippets)
+        {
+            <a href="@($"#{s.Slug}")" class="grail-card">
+                <span class="grail-icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </span>
+                <div class="grail-cell-label">@s.Category · @s.Language · @s.Engine</div>
+                <h2 class="grail-card-title">@s.Title</h2>
+                <p class="grail-card-desc">@s.Description</p>
+                <span class="grail-cell-action">Jump to code <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            </a>
+        }
+    </div>
+</section>
+
+@foreach (var s in _snippets)
+{
+    <section id="@s.Slug" class="grail-section">
+        <div class="grail-section-header">
+            <div>
+                <div class="grail-badges grail-badges-lead">
+                    <span class="grail-badge grail-badge-gold">@s.Category</span>
+                    <span class="grail-badge">@s.Engine</span>
+                    <span class="grail-badge">@s.Language</span>
+                </div>
+                <h2 class="grail-section-title">@s.Title</h2>
+                <p class="grail-card-desc">@s.Description</p>
+            </div>
+        </div>
+        <CodeBlock Code="@s.CodeRaw"
+                   FileName="@s.FileName"
+                   Engine="@s.Engine.ToString()"
+                   Language="@s.Language.ToString()"
+                   EngineVersion="@s.EngineVersion"
+                   SetupNotes="@s.SetupNotes" />
+    </section>
+}
+
+@if (_enrichment is not null)
+{
+    <section class="grail-section">
+        <div class="grail-section-header">
+            <div>
+                <div class="grail-section-num">Integration reference</div>
+                <h2 class="grail-section-title">Adoption Checklist &amp; Terminology</h2>
+            </div>
+        </div>
+        <div class="grail-grid-2">
+            <div class="grail-panel">
+                <h3 class="grail-card-title">Quick-Start Checklist</h3>
+                <ul class="grail-step-list">
+                    @foreach (var item in _enrichment.QuickStartChecklist)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+            </div>
+            <div class="grail-panel">
+                <h3 class="grail-card-title">Performance Discipline</h3>
+                <ul class="grail-step-list">
+                    @foreach (var p in _enrichment.PerformanceTips)
+                    {
+                        <li>@p</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="grail-section">
+        <div class="grail-grid-3">
+            @foreach (var term in _enrichment.Glossary)
+            {
+                <div class="grail-cell">
+                    <h3 class="grail-glossary-term">@term.Term</h3>
+                    <p class="grail-card-desc">@term.Definition</p>
+                    @if (!string.IsNullOrWhiteSpace(term.FormulaOrSyntax))
+                    {
+                        <code class="grail-glossary-code">@term.FormulaOrSyntax</code>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="grail-section" data-res-section>
+    <div class="grail-section-header">
+        <div>
+            <div class="grail-section-num">Verified references · <span data-res-count>@_resources.Count</span> items</div>
+            <h2 class="grail-section-title">Curated Utility &amp; Math Resources</h2>
+        </div>
+    </div>
+
+    <div class="grail-chip-bar" role="group" aria-label="Filter resources">
+        <span class="grail-chip-group-label">Type:</span>
+        <button type="button" class="grail-chip active" data-res-filter data-filter-group="type" data-filter-value="all" aria-pressed="true">All</button>
+        @foreach (var t in _resources.Select(r => r.Type).Distinct().Order())
+        {
+            <button type="button" class="grail-chip" data-res-filter data-filter-group="type" data-filter-value="@t" aria-pressed="false">@t</button>
+        }
+        <span class="grail-chip-group-label">Level:</span>
+        <button type="button" class="grail-chip active" data-res-filter data-filter-group="level" data-filter-value="all" aria-pressed="true">All</button>
+        @foreach (var lv in new[] { "Beginner", "Intermediate", "Advanced" })
+        {
+            <button type="button" class="grail-chip" data-res-filter data-filter-group="level" data-filter-value="@lv" aria-pressed="false">@lv</button>
+        }
+        <span class="grail-chip-group-label">Cost:</span>
+        <button type="button" class="grail-chip active" data-res-filter data-filter-group="cost" data-filter-value="all" aria-pressed="true">All</button>
+        <button type="button" class="grail-chip" data-res-filter data-filter-group="cost" data-filter-value="free" aria-pressed="false">Free</button>
+        <button type="button" class="grail-chip" data-res-filter data-filter-group="cost" data-filter-value="paid" aria-pressed="false">Paid</button>
+    </div>
+
+    <div class="grail-framer-grid">
+        @foreach (var res in _resources)
+        {
+            <div class="grail-cell grail-cell-interactive"
+                 data-res-item
+                 data-res-type="@res.Type"
+                 data-res-level="@res.Level"
+                 data-res-cost="@(res.IsFree ? "free" : "paid")">
+                <span class="grail-icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </span>
+                <div class="grail-cell-label">@res.Type · @res.Level · @(res.IsFree ? "Free" : "Paid")</div>
+                <h3 class="grail-card-title">@res.Title</h3>
+                <p class="grail-card-desc">@res.Description</p>
+                <div class="grail-res-meta-row">
+                    <span>@res.Source · Verified @res.LastVerified</span>
+                </div>
+                <div class="grail-res-meta-row">
+                    <a href="@res.Url" target="_blank" rel="noopener noreferrer" class="grail-ext-link">Open guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                    <BookmarkButton EntityKind="EntityKind.Resource" Slug="@res.Slug" Title="@res.Title" Subtitle="@($"{res.Source} · {res.Type}")" Url="@res.Url" />
+                </div>
+            </div>
+        }
+    </div>
+    <div class="grail-state-panel grail-res-hidden" data-res-empty>
+        <h3 class="grail-state-title">No Matching Resources</h3>
+        <p class="grail-state-message">Try switching one of the filter chips above back to All.</p>
+    </div>
+</section>
+
+@code {
+    private IReadOnlyList<CodeSnippet> _snippets = [];
+    private IReadOnlyList<CuratedResourceDto> _resources = [];
+    private AreaEnrichmentDto? _enrichment;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _snippets = await SnippetRepo.GetAllAsync();
+        _resources = ResourceCatalog.GetResourcesForArea("snippets");
+        _enrichment = ResourceCatalog.GetAreaEnrichment("snippets");
+    }
+}

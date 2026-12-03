@@ -1,0 +1,346 @@
+@page "/learn/languages"
+@page "/learn/engines"
+@page "/learn/graphics"
+@page "/learn/math"
+@page "/learn/architecture"
+@page "/resources/patterns"
+@page "/resources/debugging"
+@inject ICodexRepository CodexRepo
+@inject IResourceCatalogService ResourceCatalog
+@inject NavigationManager Nav
+
+<PageTitle>THE GRAIL — @_pageTitle</PageTitle>
+
+<Breadcrumbs Items="@([(_pageTitle, null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <div class="grail-section-num">@_sectionBadge</div>
+        <h1 class="grail-page-title">@_pageTitle</h1>
+        <p class="grail-page-subtitle">@_pageSubtitle</p>
+    </div>
+</div>
+
+@if (_category == CodexCategory.Engine)
+{
+    <div class="grail-callout grail-callout-spaced">
+        <strong>Architectural Distinctions:</strong> Each engine models world state differently—<strong>Godot</strong> composes nested Node trees &amp; Signals, <strong>Unity</strong> attaches C# MonoBehaviours to GameObjects/Prefabs, <strong>Unreal Engine 5</strong> pairs C++ UCLASS hierarchies with Blueprint subclasses, and <strong>MonoGame</strong> provides a pure code-first <code>Update</code> / <code>Draw</code> loop.
+    </div>
+}
+
+@if (_articles.Count == 0)
+{
+    <StatePanel Title="No Entries Found" Message="No reference articles are currently indexed in this section." />
+}
+else
+{
+    <section class="grail-section">
+        <div class="grail-framer-grid">
+            @foreach (var article in _articles)
+            {
+                <a href="@($"{_basePath}/{article.Slug}")" class="grail-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        @switch (_category)
+                        {
+                            case CodexCategory.Language:
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                break;
+                            case CodexCategory.Engine:
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                                break;
+                            case CodexCategory.Graphics:
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                                break;
+                            case CodexCategory.Mathematics:
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="19" x2="20" y2="19"/><line x1="4" y1="19" x2="4" y2="5"/><polyline points="6 15 11 10 15 13 20 6"/></svg>
+                                break;
+                            case CodexCategory.Architecture:
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                                break;
+                            case CodexCategory.DesignPattern:
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 13.6 6.5 17.5M13.6 10.4 17.5 6.5"/></svg>
+                                break;
+                            default:
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                break;
+                        }
+                    </span>
+                    <div class="grail-cell-label">
+                        @article.SubCategory · @article.Difficulty
+                        @if (!string.IsNullOrWhiteSpace(article.EngineVersion))
+                        {
+                            <span> · @article.EngineVersion</span>
+                        }
+                    </div>
+                    <h2 class="grail-card-title">@article.Title</h2>
+                    <p class="grail-card-desc">@article.Summary</p>
+                    <span class="grail-cell-action">Read guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (_enrichment is not null)
+{
+    @if (_enrichment.Diagnostics.Count > 0)
+    {
+        <section class="grail-section">
+            <div class="grail-section-header">
+                <div>
+                    <div class="grail-section-num">Diagnostic runbook</div>
+                    <h2 class="grail-section-title">Symptom -> Root Cause -> Verified Fix</h2>
+                </div>
+            </div>
+            <div class="grail-table-wrap" tabindex="0" role="region" aria-label="Debugging diagnostics table">
+                <table class="grail-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Symptom</th>
+                            <th scope="col">Root Cause</th>
+                            <th scope="col">Verified Fix</th>
+                            <th scope="col">Scope</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in _enrichment.Diagnostics)
+                        {
+                            <tr>
+                                <td><strong>@d.Symptom</strong></td>
+                                <td>@d.RootCause</td>
+                                <td>@d.Fix</td>
+                                <td><span class="grail-badge">@d.EngineOrScope</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    @if (_enrichment.LearningPath.Count > 0)
+    {
+        <section class="grail-section">
+            <div class="grail-section-header">
+                <div>
+                    <div class="grail-section-num">Structured progression</div>
+                    <h2 class="grail-section-title">3-Stage Learning Path</h2>
+                </div>
+            </div>
+            <div class="grail-grid-3">
+                @foreach (var stage in _enrichment.LearningPath)
+                {
+                    <div class="grail-cell">
+                        <div class="grail-cell-label">@stage.Level</div>
+                        <h3 class="grail-card-title">@stage.Title</h3>
+                        <p class="grail-card-desc">@stage.Summary</p>
+                        <ul class="grail-step-list">
+                            @foreach (var step in stage.Steps)
+                            {
+                                <li>@step</li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="grail-section">
+        <div class="grail-section-header">
+            <div>
+                <div class="grail-section-num">Engineering practice</div>
+                <h2 class="grail-section-title">Checklist, Common Mistakes &amp; Optimization</h2>
+            </div>
+        </div>
+        <div class="grail-grid-3">
+            <div class="grail-panel">
+                <h3 class="grail-card-title">Quick-Start Checklist</h3>
+                <ul class="grail-step-list">
+                    @foreach (var c in _enrichment.QuickStartChecklist)
+                    {
+                        <li>@c</li>
+                    }
+                </ul>
+            </div>
+            <div class="grail-panel">
+                <h3 class="grail-card-title grail-card-title-warn">Common Mistakes</h3>
+                <ul class="grail-step-list">
+                    @foreach (var m in _enrichment.CommonMistakes)
+                    {
+                        <li>@m</li>
+                    }
+                </ul>
+            </div>
+            <div class="grail-panel">
+                <h3 class="grail-card-title">Performance Tips</h3>
+                <ul class="grail-step-list">
+                    @foreach (var p in _enrichment.PerformanceTips)
+                    {
+                        <li>@p</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    @if (_enrichment.ExtraCodeExamples.Count > 0)
+    {
+        <section class="grail-section">
+            <div class="grail-section-header">
+                <div>
+                    <div class="grail-section-num">Focused code lab</div>
+                    <h2 class="grail-section-title">Practical Reference Pattern</h2>
+                </div>
+            </div>
+            @foreach (var ex in _enrichment.ExtraCodeExamples)
+            {
+                <CodeBlock Code="@ex.Code"
+                           FileName="@ex.FileName"
+                           Engine="@ex.Engine"
+                           Language="@ex.Language"
+                           EngineVersion="@ex.EngineVersion"
+                           SetupNotes="@ex.SetupNotes" />
+            }
+        </section>
+    }
+
+    @if (_enrichment.Glossary.Count > 0)
+    {
+        <section class="grail-section">
+            <div class="grail-section-header">
+                <div>
+                    <div class="grail-section-num">Terminology</div>
+                    <h2 class="grail-section-title">Key Concepts Glossary</h2>
+                </div>
+            </div>
+            <div class="grail-grid-3">
+                @foreach (var g in _enrichment.Glossary)
+                {
+                    <div class="grail-cell">
+                        <h3 class="grail-glossary-term">@g.Term</h3>
+                        <p class="grail-card-desc">@g.Definition</p>
+                        @if (!string.IsNullOrWhiteSpace(g.FormulaOrSyntax))
+                        {
+                            <code class="grail-glossary-code">@g.FormulaOrSyntax</code>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    }
+}
+
+@if (_resources.Count > 0)
+{
+    <section class="grail-section" data-res-section>
+        <div class="grail-section-header">
+            <div>
+                <div class="grail-section-num">Verified references · <span data-res-count>@_resources.Count</span> items</div>
+                <h2 class="grail-section-title">Curated External Resources</h2>
+            </div>
+        </div>
+
+        <div class="grail-chip-bar" role="group" aria-label="Filter curated resources">
+            <span class="grail-chip-group-label">Type:</span>
+            <button type="button" class="grail-chip active" data-res-filter data-filter-group="type" data-filter-value="all" aria-pressed="true">All</button>
+            @foreach (var t in _resources.Select(r => r.Type).Distinct().Order())
+            {
+                <button type="button" class="grail-chip" data-res-filter data-filter-group="type" data-filter-value="@t" aria-pressed="false">@t</button>
+            }
+            <span class="grail-chip-group-label">Level:</span>
+            <button type="button" class="grail-chip active" data-res-filter data-filter-group="level" data-filter-value="all" aria-pressed="true">All</button>
+            @foreach (var lv in new[] { "Beginner", "Intermediate", "Advanced" })
+            {
+                <button type="button" class="grail-chip" data-res-filter data-filter-group="level" data-filter-value="@lv" aria-pressed="false">@lv</button>
+            }
+            <span class="grail-chip-group-label">Cost:</span>
+            <button type="button" class="grail-chip active" data-res-filter data-filter-group="cost" data-filter-value="all" aria-pressed="true">All</button>
+            <button type="button" class="grail-chip" data-res-filter data-filter-group="cost" data-filter-value="free" aria-pressed="false">Free</button>
+            <button type="button" class="grail-chip" data-res-filter data-filter-group="cost" data-filter-value="paid" aria-pressed="false">Paid</button>
+        </div>
+
+        <div class="grail-framer-grid">
+            @foreach (var res in _resources)
+            {
+                <div class="grail-cell grail-cell-interactive"
+                     data-res-item
+                     data-res-type="@res.Type"
+                     data-res-level="@res.Level"
+                     data-res-cost="@(res.IsFree ? "free" : "paid")">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    </span>
+                    <div class="grail-cell-label">@res.Type · @res.Level · @(res.IsFree ? "Free" : "Paid")</div>
+                    <h3 class="grail-card-title">@res.Title</h3>
+                    <p class="grail-card-desc">@res.Description</p>
+                    <div class="grail-res-meta-row">
+                        <span>@res.Source · Verified @res.LastVerified</span>
+                    </div>
+                    <div class="grail-res-meta-row">
+                        <a href="@res.Url" target="_blank" rel="noopener noreferrer" class="grail-ext-link">Open guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                        <BookmarkButton EntityKind="EntityKind.Resource" Slug="@res.Slug" Title="@res.Title" Subtitle="@($"{res.Source} · {res.Type}")" Url="@res.Url" />
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="grail-state-panel grail-res-hidden" data-res-empty>
+            <h3 class="grail-state-title">No Matching Resources</h3>
+            <p class="grail-state-message">Try switching one of the Type, Level, or Cost filter chips back to All.</p>
+        </div>
+    </section>
+}
+
+@if (_enrichment?.RelatedInternalLinks.Count > 0)
+{
+    <section class="grail-section">
+        <div class="grail-section-header">
+            <div>
+                <div class="grail-section-num">Continue exploring</div>
+                <h2 class="grail-section-title">Related Sections in The Grail</h2>
+            </div>
+        </div>
+        <div class="grail-badges">
+            @foreach (var link in _enrichment.RelatedInternalLinks)
+            {
+                <a href="@link.Url" class="grail-btn grail-btn-sm">@link.Title →</a>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<CodexArticle> _articles = [];
+    private IReadOnlyList<CuratedResourceDto> _resources = [];
+    private AreaEnrichmentDto? _enrichment;
+    private CodexCategory _category = CodexCategory.Language;
+    private string _sectionBadge = "Codex";
+    private string _pageTitle = "Codex";
+    private string _pageSubtitle = "";
+    private string _basePath = "/learn/languages";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var path = new Uri(Nav.Uri).AbsolutePath.TrimEnd('/').ToLowerInvariant();
+        var (cat, areaKey, badge, title, sub, baseUrl) = path switch
+        {
+            "/learn/languages" => (CodexCategory.Language, "languages", "Learn · Languages", "Programming Languages", "Syntax, memory management, allocation discipline, and learning paths across 7 game-development languages.", "/learn/languages"),
+            "/learn/engines" => (CodexCategory.Engine, "engines", "Learn · Engines", "Game Engines", "Scene architectures, execution lifecycles, and idioms for Unity, Godot 4, Unreal Engine 5, and MonoGame.", "/learn/engines"),
+            "/learn/graphics" => (CodexCategory.Graphics, "graphics", "Learn · Graphics", "Graphics & Rendering", "Draw calls, sprite batching, texture atlases, PBR Fresnel math, shaders, and framebuffer post-processing.", "/learn/graphics"),
+            "/learn/math" => (CodexCategory.Mathematics, "math", "Learn · Mathematics", "Game Mathematics", "Vectors, dot/cross products, matrices, quaternions, collision geometry, and frame-rate independent smoothing.", "/learn/math"),
+            "/learn/architecture" => (CodexCategory.Architecture, "architecture", "Learn · Architecture", "Game Architecture", "Fixed-timestep simulation loops, data-oriented ECS layout, atomic save systems, and decoupled systems.", "/learn/architecture"),
+            "/resources/patterns" => (CodexCategory.DesignPattern, "patterns", "Resources · Patterns", "Design Patterns", "Production patterns: Finite State Machines, Observer, Object Pool, Command, Event Bus, and Spatial Partitioning.", "/resources/patterns"),
+            "/resources/debugging" => (CodexCategory.Debugging, "debugging", "Resources · Debugging", "Debugging Reference", "Systematic symptom-to-fix runbooks, frame-time budgeting, and simulation determinism debugging.", "/resources/debugging"),
+            _ => (CodexCategory.Language, "languages", "Codex", "Codex", "Game development technical reference.", "/learn/languages")
+        };
+
+        _category = cat;
+        _sectionBadge = badge;
+        _pageTitle = title;
+        _pageSubtitle = sub;
+        _basePath = baseUrl;
+        _articles = await CodexRepo.GetByCategoryAsync(cat);
+        _enrichment = ResourceCatalog.GetAreaEnrichment(areaKey);
+        _resources = ResourceCatalog.GetResourcesForArea(areaKey);
+    }
+}

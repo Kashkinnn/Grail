@@ -1,0 +1,366 @@
+@page "/learn/languages/{Slug}"
+@page "/learn/engines/{Slug}"
+@page "/learn/graphics/{Slug}"
+@page "/learn/math/{Slug}"
+@page "/learn/architecture/{Slug}"
+@page "/resources/patterns/{Slug}"
+@page "/resources/debugging/{Slug}"
+@using System.Text.Json
+@inject ICodexRepository CodexRepo
+@inject IMarkdownService Markdown
+@inject IPersonalizationRepository Personalization
+@inject IResourceCatalogService ResourceCatalog
+@inject NavigationManager Nav
+
+<PageTitle>THE GRAIL — @(_article?.Title ?? "Not Found")</PageTitle>
+
+@if (_article is null)
+{
+    <StatePanel IsError="true" Title="Entry Not Found" Message="@($"No Codex entry found for slug '{Slug}'.")">
+        <a href="/" class="grail-btn">Return to Dashboard</a>
+    </StatePanel>
+}
+else
+{
+    <Breadcrumbs Items="@([(_sectionTitle, _sectionHref), (_article.Title, null)])" />
+
+    <div class="grail-page-header">
+        <div>
+            <div class="grail-badges grail-badges-lead">
+                <span class="grail-badge grail-badge-gold">@_article.SubCategory</span>
+                <span class="grail-badge">@_article.Difficulty</span>
+                @if (!string.IsNullOrWhiteSpace(_article.EngineVersion))
+                {
+                    <span class="grail-badge">@_article.EngineVersion</span>
+                }
+            </div>
+            <h1 class="grail-page-title">@_article.Title</h1>
+            <p class="grail-page-subtitle">@_article.Summary</p>
+        </div>
+        <div class="grail-header-actions">
+            <BookmarkButton EntityKind="EntityKind.CodexArticle"
+                            Slug="@_article.Slug"
+                            Title="@_article.Title"
+                            Subtitle="@_article.Summary"
+                            Url="@($"{_sectionHref}/{_article.Slug}")" />
+        </div>
+    </div>
+
+    <div class="grail-doc-layout">
+        <div class="grail-doc-main">
+            <section id="overview" class="grail-section">
+                <div class="grail-section-header">
+                    <div>
+                        <div class="grail-section-num">01 · Overview</div>
+                        <h2 class="grail-section-title">Architectural Overview</h2>
+                    </div>
+                </div>
+                <div class="grail-prose">@((MarkupString)Markdown.RenderSafeHtml(_article.OverviewMarkdown))</div>
+            </section>
+
+            @if (!string.IsNullOrWhiteSpace(_article.SyntaxMarkdown))
+            {
+                <section id="syntax" class="grail-section">
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">02 · Syntax &amp; lifecycle</div>
+                            <h2 class="grail-section-title">Core Syntax &amp; Structure</h2>
+                        </div>
+                    </div>
+                    <div class="grail-prose">@((MarkupString)Markdown.RenderSafeHtml(_article.SyntaxMarkdown))</div>
+                </section>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(_article.PatternsMarkdown))
+            {
+                <section id="patterns" class="grail-section">
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">03 · Best practices</div>
+                            <h2 class="grail-section-title">Common Idioms &amp; Patterns</h2>
+                        </div>
+                    </div>
+                    <div class="grail-prose">@((MarkupString)Markdown.RenderSafeHtml(_article.PatternsMarkdown))</div>
+                </section>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(_article.EngineIntegrationMarkdown))
+            {
+                <section id="integration" class="grail-section">
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">04 · Engine integration</div>
+                            <h2 class="grail-section-title">Runtime &amp; Engine Integration</h2>
+                        </div>
+                    </div>
+                    <div class="grail-prose">@((MarkupString)Markdown.RenderSafeHtml(_article.EngineIntegrationMarkdown))</div>
+                </section>
+            }
+
+            @if (_examples.Count > 0)
+            {
+                <section id="examples" class="grail-section">
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">05 · Code examples</div>
+                            <h2 class="grail-section-title">Reference Implementations</h2>
+                        </div>
+                    </div>
+                    @foreach (var ex in _examples)
+                    {
+                        <CodeBlock Code="@ex.Code"
+                                   FileName="@ex.FileName"
+                                   Engine="@ex.Engine"
+                                   Language="@ex.Language"
+                                   EngineVersion="@ex.EngineVersion"
+                                   SetupNotes="@ex.SetupNotes" />
+                    }
+                </section>
+            }
+
+            @if (_learningPath.Count > 0)
+            {
+                <section id="learning-path" class="grail-section">
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">06 · Learning path</div>
+                            <h2 class="grail-section-title">Beginner -> Intermediate -> Advanced Progression</h2>
+                        </div>
+                    </div>
+                    <div class="grail-grid-3">
+                        @foreach (var stage in _learningPath)
+                        {
+                            <div class="grail-cell">
+                                <div class="grail-cell-label">@stage.Level</div>
+                                <h3 class="grail-card-title">@stage.Title</h3>
+                                <p class="grail-card-desc">@stage.Summary</p>
+                                <ul class="grail-step-list">
+                                    @foreach (var step in stage.Steps)
+                                    {
+                                        <li>@step</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            @if (_enrichment is not null)
+            {
+                <section id="discipline" class="grail-section">
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">07 · Pitfalls &amp; optimization</div>
+                            <h2 class="grail-section-title">Quick-Start Checklist, Mistakes &amp; Performance</h2>
+                        </div>
+                    </div>
+                    <div class="grail-grid-3">
+                        <div class="grail-panel">
+                            <h3 class="grail-card-title">Quick-Start Checklist</h3>
+                            <ul class="grail-step-list">
+                                @foreach (var c in _enrichment.QuickStartChecklist)
+                                {
+                                    <li>@c</li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="grail-panel">
+                            <h3 class="grail-card-title grail-card-title-warn">Common Mistakes</h3>
+                            <ul class="grail-step-list">
+                                @foreach (var m in _enrichment.CommonMistakes)
+                                {
+                                    <li>@m</li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="grail-panel">
+                            <h3 class="grail-card-title">Performance Tips</h3>
+                            <ul class="grail-step-list">
+                                @foreach (var p in _enrichment.PerformanceTips)
+                                {
+                                    <li>@p</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            }
+
+            @if (_curatedResources.Count > 0)
+            {
+                <section id="curated-resources" class="grail-section" data-res-section>
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">08 · Verified reading · <span data-res-count>@_curatedResources.Count</span> items</div>
+                            <h2 class="grail-section-title">Curated External Resources</h2>
+                        </div>
+                    </div>
+
+                    <div class="grail-chip-bar" role="group" aria-label="Filter curated resources">
+                        <span class="grail-chip-group-label">Type:</span>
+                        <button type="button" class="grail-chip active" data-res-filter data-filter-group="type" data-filter-value="all" aria-pressed="true">All</button>
+                        @foreach (var t in _curatedResources.Select(r => r.Type).Distinct().Order())
+                        {
+                            <button type="button" class="grail-chip" data-res-filter data-filter-group="type" data-filter-value="@t" aria-pressed="false">@t</button>
+                        }
+                        <span class="grail-chip-group-label">Level:</span>
+                        <button type="button" class="grail-chip active" data-res-filter data-filter-group="level" data-filter-value="all" aria-pressed="true">All</button>
+                        @foreach (var lv in new[] { "Beginner", "Intermediate", "Advanced" })
+                        {
+                            <button type="button" class="grail-chip" data-res-filter data-filter-group="level" data-filter-value="@lv" aria-pressed="false">@lv</button>
+                        }
+                        <span class="grail-chip-group-label">Cost:</span>
+                        <button type="button" class="grail-chip active" data-res-filter data-filter-group="cost" data-filter-value="all" aria-pressed="true">All</button>
+                        <button type="button" class="grail-chip" data-res-filter data-filter-group="cost" data-filter-value="free" aria-pressed="false">Free</button>
+                        <button type="button" class="grail-chip" data-res-filter data-filter-group="cost" data-filter-value="paid" aria-pressed="false">Paid</button>
+                    </div>
+
+                    <div class="grail-grid-2">
+                        @foreach (var res in _curatedResources)
+                        {
+                            <div class="grail-cell grail-cell-interactive"
+                                 data-res-item
+                                 data-res-type="@res.Type"
+                                 data-res-level="@res.Level"
+                                 data-res-cost="@(res.IsFree ? "free" : "paid")">
+                                <div class="grail-cell-label">@res.Type · @res.Level · @(res.IsFree ? "Free" : "Paid")</div>
+                                <h3 class="grail-card-title">@res.Title</h3>
+                                <p class="grail-card-desc">@res.Description</p>
+                                <div class="grail-res-meta-row">
+                                    <span>@res.Source · Verified @res.LastVerified</span>
+                                </div>
+                                <div class="grail-res-meta-row">
+                                    <a href="@res.Url" target="_blank" rel="noopener noreferrer" class="grail-ext-link">Open guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                                    <BookmarkButton EntityKind="EntityKind.Resource" Slug="@res.Slug" Title="@res.Title" Subtitle="@($"{res.Source} · {res.Type}")" Url="@res.Url" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="grail-state-panel grail-res-hidden" data-res-empty>
+                        <h3 class="grail-state-title">No Matching Resources</h3>
+                        <p class="grail-state-message">Try switching one of the Type, Level, or Cost filter chips back to All.</p>
+                    </div>
+                </section>
+            }
+
+            @if (_references.Count > 0 || _relatedMechanics.Count > 0)
+            {
+                <section id="references" class="grail-section">
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">09 · Further reading</div>
+                            <h2 class="grail-section-title">Related Mechanics &amp; Primary Links</h2>
+                        </div>
+                    </div>
+
+                    <div class="grail-grid-2">
+                        @if (_relatedMechanics.Count > 0)
+                        {
+                            <div class="grail-panel">
+                                <h3 class="grail-card-title">Related Mechanics</h3>
+                                <div class="grail-badges">
+                                    @foreach (var m in _relatedMechanics)
+                                    {
+                                        <a href="@($"/build/mechanics/{m}")" class="grail-btn grail-btn-sm">@m</a>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (_references.Count > 0)
+                        {
+                            <div class="grail-panel">
+                                <h3 class="grail-card-title">Primary Documentation</h3>
+                                <ul class="grail-list grail-reflist">
+                                    @foreach (var r in _references)
+                                    {
+                                        <li><a href="@r.Url" target="_blank" rel="noopener noreferrer">@r.Title</a> <span class="grail-muted">(@r.Source)</span></li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+
+        <aside class="grail-doc-rail" aria-label="On this page">
+            <h2 class="grail-rail-title">On this page</h2>
+            <ul class="grail-rail-links">
+                <li><a href="@($"{_sectionHref}/{_article.Slug}#overview")">01. Overview</a></li>
+                @if (!string.IsNullOrWhiteSpace(_article.SyntaxMarkdown))
+                {
+                    <li><a href="@($"{_sectionHref}/{_article.Slug}#syntax")">02. Core Syntax</a></li>
+                }
+                @if (!string.IsNullOrWhiteSpace(_article.PatternsMarkdown))
+                {
+                    <li><a href="@($"{_sectionHref}/{_article.Slug}#patterns")">03. Common Patterns</a></li>
+                }
+                @if (!string.IsNullOrWhiteSpace(_article.EngineIntegrationMarkdown))
+                {
+                    <li><a href="@($"{_sectionHref}/{_article.Slug}#integration")">04. Engine Integration</a></li>
+                }
+                @if (_examples.Count > 0)
+                {
+                    <li><a href="@($"{_sectionHref}/{_article.Slug}#examples")">05. Code Examples</a></li>
+                }
+                @if (_learningPath.Count > 0)
+                {
+                    <li><a href="@($"{_sectionHref}/{_article.Slug}#learning-path")">06. Learning Path</a></li>
+                }
+                <li><a href="@($"{_sectionHref}/{_article.Slug}#discipline")">07. Checklist &amp; Perf</a></li>
+                @if (_curatedResources.Count > 0)
+                {
+                    <li><a href="@($"{_sectionHref}/{_article.Slug}#curated-resources")">08. Curated Resources</a></li>
+                }
+                @if (_references.Count > 0 || _relatedMechanics.Count > 0)
+                {
+                    <li><a href="@($"{_sectionHref}/{_article.Slug}#references")">09. Related Links</a></li>
+                }
+            </ul>
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private CodexArticle? _article;
+    private string _sectionTitle = "Codex";
+    private string _sectionHref = "/learn/languages";
+    private string _areaKey = "languages";
+    private IReadOnlyList<CodeExampleDto> _examples = [];
+    private IReadOnlyList<ReferenceLinkDto> _references = [];
+    private IReadOnlyList<string> _relatedMechanics = [];
+    private IReadOnlyList<LearningPathStageDto> _learningPath = [];
+    private IReadOnlyList<CuratedResourceDto> _curatedResources = [];
+    private AreaEnrichmentDto? _enrichment;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var path = new Uri(Nav.Uri).AbsolutePath.ToLowerInvariant();
+        (_sectionTitle, _sectionHref, _areaKey) = path switch
+        {
+            var p when p.StartsWith("/learn/engines") => ("Game Engines", "/learn/engines", "engines"),
+            var p when p.StartsWith("/learn/graphics") => ("Graphics & Rendering", "/learn/graphics", "graphics"),
+            var p when p.StartsWith("/learn/math") => ("Game Mathematics", "/learn/math", "math"),
+            var p when p.StartsWith("/learn/architecture") => ("Game Architecture", "/learn/architecture", "architecture"),
+            var p when p.StartsWith("/resources/patterns") => ("Design Patterns", "/resources/patterns", "patterns"),
+            var p when p.StartsWith("/resources/debugging") => ("Debugging Reference", "/resources/debugging", "debugging"),
+            _ => ("Programming Languages", "/learn/languages", "languages")
+        };
+
+        _article = await CodexRepo.GetAnyBySlugAsync(Slug);
+        if (_article is not null)
+        {
+            _examples = JsonSerializer.Deserialize<List<CodeExampleDto>>(_article.CodeExamplesJson) ?? [];
+            _references = JsonSerializer.Deserialize<List<ReferenceLinkDto>>(_article.RelatedReferencesJson) ?? [];
+            _relatedMechanics = JsonSerializer.Deserialize<List<string>>(_article.RelatedMechanicsJson) ?? [];
+            _learningPath = ResourceCatalog.GetItemLearningPath(_article.Slug, _areaKey);
+            _curatedResources = ResourceCatalog.GetResourcesForItem(_article.Slug, _areaKey);
+            _enrichment = ResourceCatalog.GetAreaEnrichment(_areaKey);
+            await Personalization.RecordViewAsync(EntityKind.CodexArticle, _article.Slug, _article.Title, $"{_sectionHref}/{_article.Slug}");
+        }
+    }
+}
