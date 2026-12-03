@@ -1,0 +1,117 @@
+@page "/search"
+@inject ISearchService SearchService
+
+<PageTitle>THE GRAIL — Global Search</PageTitle>
+
+<Breadcrumbs Items="@([("Global Search", null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <h1 class="grail-page-title">Global Search</h1>
+        <p class="grail-page-subtitle">Full-text SQLite FTS5 search across Codex articles, mechanics, scene blueprints, demos, snippets, Project Forge templates, and curated external resources.</p>
+    </div>
+</div>
+
+<form method="get" action="/search" class="grail-filter-bar">
+    <input class="grail-input grail-input-grow" type="search" name="q" value="@Query" placeholder="Search C#, C++, GDScript, Coyote Time, Unity, FSM..." aria-label="Search query" />
+
+    <select class="grail-select" name="kind" aria-label="Filter by type">
+        <option value="">All Types</option>
+        @foreach (var k in Enum.GetValues<EntityKind>())
+        {
+            <option value="@k" selected="@(Kind == k.ToString())">@k</option>
+        }
+    </select>
+
+    <select class="grail-select" name="engine" aria-label="Filter by engine">
+        <option value="">All Engines</option>
+        @foreach (var e in Enum.GetValues<EngineKind>())
+        {
+            <option value="@e" selected="@(Engine == e.ToString())">@e</option>
+        }
+    </select>
+
+    <select class="grail-select" name="language" aria-label="Filter by language">
+        <option value="">All Languages</option>
+        @foreach (var l in Enum.GetValues<LanguageKind>())
+        {
+            <option value="@l" selected="@(Language == l.ToString())">@l</option>
+        }
+    </select>
+
+    <select class="grail-select" name="difficulty" aria-label="Filter by difficulty">
+        <option value="">All Difficulties</option>
+        @foreach (var d in Enum.GetValues<DifficultyLevel>())
+        {
+            <option value="@d" selected="@(Difficulty == d.ToString())">@d</option>
+        }
+    </select>
+
+    <button type="submit" class="grail-btn grail-btn-primary">Search</button>
+</form>
+
+@if (!_hasSearched)
+{
+    <StatePanel Title="Ready to Search" Message="Enter a keyword (like C#, C++, platformer, coyote, or Unity) or select a filter above." />
+}
+else if (_results.Count == 0)
+{
+    <StatePanel Title="No Results Found" Message="Try broadening your query or clearing one of the engine/language filters." />
+}
+else
+{
+    <p class="grail-search-count">Found <strong>@_results.Count</strong> matching entries.</p>
+    <div class="grail-framer-grid">
+        @foreach (var item in _results)
+        {
+            var isExternal = item.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase);
+            <a href="@item.Url"
+               class="grail-card"
+               target="@(isExternal ? "_blank" : null)"
+               rel="@(isExternal ? "noopener noreferrer" : null)">
+                <span class="grail-icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <div class="grail-cell-label">
+                    @item.Category · @item.EntityKind
+                    @if (!string.IsNullOrWhiteSpace(item.DifficultyBadge))
+                    {
+                        <span> · @item.DifficultyBadge</span>
+                    }
+                </div>
+                <h2 class="grail-card-title">@item.Title</h2>
+                <p class="grail-card-desc">@item.Subtitle</p>
+                <span class="grail-cell-action">@(isExternal ? "Open external" : "Open entry") <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            </a>
+        }
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
+    [SupplyParameterFromQuery(Name = "kind")] public string? Kind { get; set; }
+    [SupplyParameterFromQuery(Name = "engine")] public string? Engine { get; set; }
+    [SupplyParameterFromQuery(Name = "language")] public string? Language { get; set; }
+    [SupplyParameterFromQuery(Name = "difficulty")] public string? Difficulty { get; set; }
+
+    private bool _hasSearched;
+    private IReadOnlyList<SearchResultItem> _results = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        EntityKind? k = Enum.TryParse<EntityKind>(Kind, true, out var pk) ? pk : null;
+        EngineKind? e = Enum.TryParse<EngineKind>(Engine, true, out var pe) ? pe : null;
+        LanguageKind? l = Enum.TryParse<LanguageKind>(Language, true, out var pl) ? pl : null;
+        DifficultyLevel? d = Enum.TryParse<DifficultyLevel>(Difficulty, true, out var pd) ? pd : null;
+
+        _hasSearched = !string.IsNullOrWhiteSpace(Query) || k.HasValue || e.HasValue || l.HasValue || d.HasValue;
+        if (_hasSearched)
+        {
+            _results = await SearchService.SearchAsync(new SearchQuery(Query ?? "", k, e, l, d, Limit: 40));
+        }
+        else
+        {
+            _results = [];
+        }
+    }
+}

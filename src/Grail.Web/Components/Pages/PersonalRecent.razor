@@ -1,0 +1,56 @@
+@page "/personal/recent"
+@inject IPersonalizationRepository Personalization
+
+<PageTitle>THE GRAIL — Recently Viewed</PageTitle>
+
+<Breadcrumbs Items="@([("Recently Viewed", null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <h1 class="grail-page-title">Recently Viewed</h1>
+        <p class="grail-page-subtitle">Your recent trail across Codex articles, mechanics, blueprints, and demos.</p>
+    </div>
+    @if (_items.Count > 0)
+    {
+        <form method="post" @formname="clear-recent" @onsubmit="ClearAsync">
+            <AntiforgeryToken />
+            <button type="submit" class="grail-btn grail-btn-sm">Clear History</button>
+        </form>
+    }
+</div>
+
+@if (_items.Count == 0)
+{
+    <StatePanel Title="No Recent History" Message="Visit any language, engine, mechanic, blueprint, or demo page to see it recorded here." />
+}
+else
+{
+    <div class="grail-framer-grid">
+        @foreach (var item in _items)
+        {
+            <a href="@item.Url" class="grail-card">
+                <span class="grail-icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                </span>
+                <div class="grail-cell-label">@item.EntityKind · @item.ViewedUtc.ToString("MMM dd, HH:mm") UTC</div>
+                <h2 class="grail-card-title">@item.Title</h2>
+                <span class="grail-cell-action">Revisit entry <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            </a>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<RecentlyViewedItem> _items = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _items = await Personalization.GetRecentlyViewedAsync(25);
+    }
+
+    private async Task ClearAsync()
+    {
+        await Personalization.ClearRecentlyViewedAsync();
+        _items = [];
+    }
+}

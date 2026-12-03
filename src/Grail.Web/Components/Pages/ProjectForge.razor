@@ -1,0 +1,275 @@
+@page "/resources/forge"
+@rendermode InteractiveServer
+@using System.Text.Json
+@inject IProjectTemplateRepository TemplateRepo
+@inject IForgeService Forge
+@inject IServiceProvider Services
+
+<PageTitle>THE GRAIL — Project Forge</PageTitle>
+
+<Breadcrumbs Items="@([("Project Forge", null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <div class="grail-section-num">Resources · Starter archives</div>
+        <h1 class="grail-page-title">Project Forge</h1>
+        <p class="grail-page-subtitle">
+            Generate and download clean starter archives for Godot 4, Unity, Unreal Engine 5, C#, and MonoGame with sanitized namespaces, build setup steps, and MIT/CC0 licensing.
+        </p>
+    </div>
+</div>
+
+<div class="grail-filter-bar">
+    <label class="grail-field">
+        <span>Project / Module Name:</span>
+        <input class="grail-input"
+               @bind="ProjectName"
+               @bind:event="oninput"
+               placeholder="GrailStarter"
+               aria-label="Project Name"
+               aria-describedby="forge-name-status"
+               aria-invalid="@(!string.IsNullOrEmpty(_nameError) ? "true" : "false")" />
+    </label>
+
+    <label class="grail-field">
+        <span>Engine:</span>
+        <select class="grail-select" @bind="SelectedEngineFilter" aria-label="Filter by Engine">
+            <option value="">All Target Engines (8)</option>
+            <option value="Godot">Godot 4</option>
+            <option value="Unity">Unity</option>
+            <option value="Unreal">Unreal Engine 5</option>
+            <option value="MonoGame">MonoGame</option>
+            <option value="EngineAgnostic">C# / .NET 10</option>
+        </select>
+    </label>
+
+    @if (!string.IsNullOrEmpty(_nameError))
+    {
+        <span id="forge-name-status" class="grail-status grail-status-error" role="alert">@_nameError</span>
+    }
+    else
+    {
+        <span id="forge-name-status" class="grail-status grail-status-ok">✓ Valid C#/C++ identifier &amp; archive folder name</span>
+    }
+</div>
+
+<section class="grail-section">
+    <div class="grail-grid-2">
+        @foreach (var tpl in FilteredTemplates)
+        {
+            var files = JsonSerializer.Deserialize<List<string>>(tpl.FileTreeJson) ?? [];
+            var downloadUrl = $"/api/forge/download?template={Uri.EscapeDataString(tpl.Slug)}&projectName={Uri.EscapeDataString(ProjectName)}";
+            var guide = _catalog?.GetTemplateGuide(tpl.Slug);
+
+            <article id="@tpl.Slug" class="grail-cell">
+                <div class="grail-res-meta-row">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </span>
+                    <div class="grail-badges">
+                        <span class="grail-badge grail-badge-gold">@tpl.Engine</span>
+                        <span class="grail-badge">@tpl.Language</span>
+                        <span class="grail-badge @(tpl.ValidationStatus == ValidationStatus.BuildVerified ? "grail-badge-success" : "grail-badge-warn")">
+                            @tpl.ValidationStatus
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grail-cell-label">@tpl.EngineVersion · @tpl.Difficulty</div>
+                <h2 class="grail-card-title">@tpl.Title</h2>
+                <p class="grail-card-desc">@tpl.Description</p>
+
+                <div class="grail-table-wrap" tabindex="0" role="region" aria-label="@($"{tpl.Title} specification")">
+                    <table class="grail-table grail-table-kv">
+                        <tbody>
+                            <tr>
+                                <th scope="row">Controls</th>
+                                <td>@tpl.Controls</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Validation</th>
+                                <td>@tpl.ValidationNote</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">License</th>
+                                <td>@tpl.AssetLicense</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (guide is not null)
+                {
+                    <details class="grail-details">
+                        <summary>What's Included, How to Run &amp; Pitfalls</summary>
+                        <div class="grail-stack">
+                            <div>
+                                <div class="grail-section-num">What's Included</div>
+                                <ul class="grail-step-list">
+                                    @foreach (var item in guide.WhatsIncluded)
+                                    {
+                                        <li>@item</li>
+                                    }
+                                </ul>
+                            </div>
+                            <div>
+                                <div class="grail-section-num">How to Run</div>
+                                <ol class="grail-step-list">
+                                    @foreach (var step in guide.HowToRun)
+                                    {
+                                        <li>@step</li>
+                                    }
+                                </ol>
+                            </div>
+                            <div>
+                                <div class="grail-section-num">Common Pitfalls</div>
+                                <ul class="grail-step-list">
+                                    @foreach (var pitfall in guide.CommonPitfalls)
+                                    {
+                                        <li>@pitfall</li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    </details>
+                }
+
+                <details class="grail-details">
+                    <summary>Inspect Archive Tree (@files.Count files) &amp; Setup</summary>
+                    <ul>
+                        @foreach (var f in files)
+                        {
+                            <li>@ProjectName/@f</li>
+                        }
+                    </ul>
+                    <pre class="grail-pre grail-pre-wrap">@tpl.SetupInstructions</pre>
+                </details>
+
+                <div class="grail-card-foot">
+                    <span class="grail-mono grail-muted grail-status">@($"{ProjectName}-{tpl.Slug}.zip")</span>
+                    @if (string.IsNullOrEmpty(_nameError))
+                    {
+                        <a href="@downloadUrl" class="grail-btn grail-btn-pill grail-btn-sm" download>Download ZIP</a>
+                    }
+                    else
+                    {
+                        <button type="button" class="grail-btn grail-btn-sm" disabled>Fix Project Name to Download</button>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+</section>
+
+@if (_enrichment is not null)
+{
+    <section class="grail-section">
+        <div class="grail-section-header">
+            <div>
+                <div class="grail-section-num">Project hygiene</div>
+                <h2 class="grail-section-title">Setup Checklist &amp; Terminology</h2>
+            </div>
+        </div>
+        <div class="grail-grid-2">
+            <div class="grail-panel">
+                <h3 class="grail-card-title">First-Hour Setup Checklist</h3>
+                <ul class="grail-step-list">
+                    @foreach (var c in _enrichment.QuickStartChecklist)
+                    {
+                        <li>@c</li>
+                    }
+                </ul>
+            </div>
+            <div class="grail-panel">
+                <h3 class="grail-card-title grail-card-title-warn">Starter Setup Pitfalls</h3>
+                <ul class="grail-step-list">
+                    @foreach (var m in _enrichment.CommonMistakes)
+                    {
+                        <li>@m</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+}
+
+@if (_resources.Count > 0)
+{
+    <section class="grail-section" data-res-section>
+        <div class="grail-section-header">
+            <div>
+                <div class="grail-section-num">Verified references · <span data-res-count>@_resources.Count</span> items</div>
+                <h2 class="grail-section-title">Build, Version Control &amp; CI Resources</h2>
+            </div>
+        </div>
+        <div class="grail-chip-bar" role="group" aria-label="Filter resources">
+            <span class="grail-chip-group-label">Type:</span>
+            <button type="button" class="grail-chip active" data-res-filter data-filter-group="type" data-filter-value="all" aria-pressed="true">All</button>
+            @foreach (var t in _resources.Select(r => r.Type).Distinct().Order())
+            {
+                <button type="button" class="grail-chip" data-res-filter data-filter-group="type" data-filter-value="@t" aria-pressed="false">@t</button>
+            }
+        </div>
+        <div class="grail-framer-grid">
+            @foreach (var res in _resources)
+            {
+                <div class="grail-cell grail-cell-interactive"
+                     data-res-item
+                     data-res-type="@res.Type"
+                     data-res-level="@res.Level"
+                     data-res-cost="@(res.IsFree ? "free" : "paid")">
+                    <div class="grail-cell-label">@res.Type · @res.Level · @(res.IsFree ? "Free" : "Paid")</div>
+                    <h3 class="grail-card-title">@res.Title</h3>
+                    <p class="grail-card-desc">@res.Description</p>
+                    <div class="grail-res-meta-row">
+                        <span>@res.Source · Verified @res.LastVerified</span>
+                    </div>
+                    <div class="grail-res-meta-row">
+                        <a href="@res.Url" target="_blank" rel="noopener noreferrer" class="grail-ext-link">Open guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="grail-state-panel grail-res-hidden" data-res-empty>
+            <h3 class="grail-state-title">No Matching Resources</h3>
+            <p class="grail-state-message">Try switching the filter chip back to All.</p>
+        </div>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<ProjectTemplate> _templates = [];
+    private IResourceCatalogService? _catalog;
+    private AreaEnrichmentDto? _enrichment;
+    private IReadOnlyList<CuratedResourceDto> _resources = [];
+    private string _projectName = "GrailStarter";
+    private string? _nameError;
+    private string SelectedEngineFilter { get; set; } = "";
+
+    private string ProjectName
+    {
+        get => _projectName;
+        set
+        {
+            _projectName = value;
+            Forge.ValidateProjectName(_projectName, out _nameError);
+        }
+    }
+
+    private IEnumerable<ProjectTemplate> FilteredTemplates =>
+        string.IsNullOrEmpty(SelectedEngineFilter)
+            ? _templates
+            : _templates.Where(t => t.Engine.ToString().Equals(SelectedEngineFilter, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        _templates = await TemplateRepo.GetAllAsync();
+        Forge.ValidateProjectName(_projectName, out _nameError);
+        _catalog = Services.GetService(typeof(IResourceCatalogService)) as IResourceCatalogService;
+        if (_catalog is not null)
+        {
+            _enrichment = _catalog.GetAreaEnrichment("forge");
+            _resources = _catalog.GetResourcesForArea("forge");
+        }
+    }
+}
