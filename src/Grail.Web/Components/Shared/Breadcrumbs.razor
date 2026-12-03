@@ -1,0 +1,19 @@
+<nav class="grail-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">The Grail</a>
+    @foreach (var item in Items)
+    {
+        <span class="grail-breadcrumbs-sep" aria-hidden="true">/</span>
+        @if (!string.IsNullOrEmpty(item.Href))
+        {
+            <a href="@item.Href">@item.Label</a>
+        }
+        else
+        {
+            <span class="grail-breadcrumbs-current" aria-current="page">@item.Label</span>
+        }
+    }
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<(string Label, string? Href)> Items { get; set; } = [];
+}

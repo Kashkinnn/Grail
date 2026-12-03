@@ -3,5 +3,6 @@
     <Project Path="src/Grail.Application/Grail.Application.csproj" />
     <Project Path="src/Grail.Core/Grail.Core.csproj" />
     <Project Path="src/Grail.Infrastructure/Grail.Infrastructure.csproj" />
+    <Project Path="src/Grail.Web/Grail.Web.csproj" />
   </Folder>
 </Solution>

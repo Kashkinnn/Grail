@@ -1,0 +1,27 @@
+<div class="grail-state-panel @(IsError ? "grail-state-panel-error" : "")" role="@(IsError ? "alert" : "status")">
+    <svg class="grail-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        @if (IsError)
+        {
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7.5v5.5M12 16.5v.01" />
+        }
+        else
+        {
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+        }
+    </svg>
+    <h2 class="grail-state-title @(IsError ? "grail-state-title-error" : "")">@Title</h2>
+    <div class="grail-state-message">@Message</div>
+    @if (ChildContent is not null)
+    {
+        <div class="grail-state-extra">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Message { get; set; } = string.Empty;
+    [Parameter] public bool IsError { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

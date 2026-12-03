@@ -1,0 +1,255 @@
+@if (IsMobileDrawer)
+{
+    <nav class="grail-nav" aria-label="Mobile Navigation Sections">
+        <div class="grail-nav-group">Overview</div>
+        <NavLink class="grail-nav-link" href="/" Match="NavLinkMatch.All">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+            <span>Dashboard</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/search">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <span>Filter Search</span>
+        </NavLink>
+
+        <div class="grail-nav-group">Learn</div>
+        <NavLink class="grail-nav-link" href="/learn/languages">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4" /><path d="m16 8 4 4-4 4" /><path d="m13.5 5-3 14" /></svg>
+            <span>Programming Languages</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/learn/engines">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></svg>
+            <span>Game Engines</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/learn/graphics">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
+            <span>Graphics &amp; Rendering</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/learn/math">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5H6l6 7-6 7h12" /></svg>
+            <span>Game Mathematics</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/learn/architecture">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="6" height="5" rx="1" /><rect x="15" y="16" width="6" height="5" rx="1" /><path d="M12 8v5M6 16v-1.5a1.5 1.5 0 0 1 1.5-1.5h9a1.5 1.5 0 0 1 1.5 1.5V16" /></svg>
+            <span>Game Architecture</span>
+        </NavLink>
+
+        <div class="grail-nav-group">Build</div>
+        <NavLink class="grail-nav-link" href="/build/sandbox">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m8 9 3 3-3 3" /><path d="M13 15h3" /></svg>
+            <span>User Code Sandbox</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/build/mechanics">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13h6l-1 8 8-10h-6l1-8Z" /></svg>
+            <span>Mechanics Library</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/build/blueprints">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="4" rx="1" /><rect x="14" y="10" width="7" height="4" rx="1" /><rect x="14" y="17" width="7" height="4" rx="1" /><path d="M6.5 7v11a1 1 0 0 0 1 1H14M6.5 12H14" /></svg>
+            <span>Scene Blueprints</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/build/demos">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m10 8.5 5.5 3.5-5.5 3.5v-7Z" /></svg>
+            <span>Demonstrations</span>
+        </NavLink>
+
+        <div class="grail-nav-group">Resources</div>
+        <NavLink class="grail-nav-link" href="/resources/forge">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+            <span>Project Forge</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/resources/snippets">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+            <span>Code Snippets</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/resources/patterns">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="3.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" /><path d="m7.5 14 3.5 6H4l3.5-6Z" /></svg>
+            <span>Design Patterns</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/resources/debugging">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+            <span>Debugging Reference</span>
+        </NavLink>
+
+        <div class="grail-nav-group">Personal</div>
+        <NavLink class="grail-nav-link" href="/personal/bookmarks">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1Z" /></svg>
+            <span>Bookmarks</span>
+        </NavLink>
+        <NavLink class="grail-nav-link" href="/personal/recent">
+            <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            <span>Recently Viewed</span>
+        </NavLink>
+    </nav>
+}
+else
+{
+    <nav class="grail-header-nav" aria-label="Primary Navigation">
+        <div class="grail-nav-item">
+            <button type="button" class="grail-nav-trigger" data-nav-trigger="overview" aria-expanded="false" aria-haspopup="dialog">
+                <span>Overview</span>
+                <svg class="grail-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="grail-nav-hover-menu" data-nav-hover-menu="overview" role="menu">
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/" Match="NavLinkMatch.All" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Dashboard</strong>
+                        <small>Central hub, featured demos, and quick search</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/search" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Filter Search</strong>
+                        <small>Full-text SQLite FTS5 search with attribute filters</small>
+                    </span>
+                </NavLink>
+            </div>
+        </div>
+
+        <div class="grail-nav-item">
+            <button type="button" class="grail-nav-trigger" data-nav-trigger="learn" aria-expanded="false" aria-haspopup="dialog">
+                <span>Learn</span>
+                <svg class="grail-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="grail-nav-hover-menu" data-nav-hover-menu="learn" role="menu">
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/learn/languages" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4" /><path d="m16 8 4 4-4 4" /><path d="m13.5 5-3 14" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Programming Languages</strong>
+                        <small>C#, C++, GDScript, Lua, JS, Python, and GLSL</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/learn/engines" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Game Engines</strong>
+                        <small>Unity 6, Godot 4, Unreal 5, and MonoGame</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/learn/graphics" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Graphics &amp; Rendering</strong>
+                        <small>Batching, PBR shaders, and post-processing</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/learn/math" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5H6l6 7-6 7h12" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Game Mathematics</strong>
+                        <small>Vectors, matrices, quaternions, and smoothing</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/learn/architecture" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="6" height="5" rx="1" /><rect x="15" y="16" width="6" height="5" rx="1" /><path d="M12 8v5M6 16v-1.5a1.5 1.5 0 0 1 1.5-1.5h9a1.5 1.5 0 0 1 1.5 1.5V16" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Game Architecture</strong>
+                        <small>Fixed loops, ECS locality, and save versioning</small>
+                    </span>
+                </NavLink>
+            </div>
+        </div>
+
+        <div class="grail-nav-item">
+            <button type="button" class="grail-nav-trigger" data-nav-trigger="build" aria-expanded="false" aria-haspopup="dialog">
+                <span>Build</span>
+                <svg class="grail-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="grail-nav-hover-menu" data-nav-hover-menu="build" role="menu">
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/build/sandbox" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m8 9 3 3-3 3" /><path d="M13 15h3" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>User Code Sandbox</strong>
+                        <small>Code Top-Down, Platformer, or 3D in 6 languages</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/build/mechanics" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13h6l-1 8 8-10h-6l1-8Z" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Mechanics Library</strong>
+                        <small>Coyote jump, FSM, combat, and steering code</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/build/blueprints" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="4" rx="1" /><rect x="14" y="10" width="7" height="4" rx="1" /><rect x="14" y="17" width="7" height="4" rx="1" /><path d="M6.5 7v11a1 1 0 0 0 1 1H14M6.5 12H14" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Scene Blueprints</strong>
+                        <small>Inspectable node hierarchies and properties</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/build/demos" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m10 8.5 5.5 3.5-5.5 3.5v-7Z" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Demonstrations</strong>
+                        <small>Playable 60Hz parameter-tuning simulations</small>
+                    </span>
+                </NavLink>
+            </div>
+        </div>
+
+        <div class="grail-nav-item">
+            <button type="button" class="grail-nav-trigger" data-nav-trigger="resources" aria-expanded="false" aria-haspopup="dialog">
+                <span>Resources</span>
+                <svg class="grail-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="grail-nav-hover-menu" data-nav-hover-menu="resources" role="menu">
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/resources/forge" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Project Forge</strong>
+                        <small>Generate clean starter .ZIP repositories</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/resources/snippets" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Code Snippets</strong>
+                        <small>Copy-ready shaders, pools, and math utilities</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/resources/patterns" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="3.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" /><path d="m7.5 14 3.5 6H4l3.5-6Z" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Design Patterns</strong>
+                        <small>Observer, Pool, Command, FSM, and Event Bus</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/resources/debugging" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Debugging Reference</strong>
+                        <small>Diagnostic playbooks for hitches and desync</small>
+                    </span>
+                </NavLink>
+            </div>
+        </div>
+
+        <div class="grail-nav-item">
+            <button type="button" class="grail-nav-trigger" data-nav-trigger="personal" aria-expanded="false" aria-haspopup="dialog">
+                <span>Personal</span>
+                <svg class="grail-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="grail-nav-hover-menu" data-nav-hover-menu="personal" role="menu">
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/personal/bookmarks" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1Z" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Bookmarks</strong>
+                        <small>Your saved guides, code, and external links</small>
+                    </span>
+                </NavLink>
+                <NavLink class="grail-nav-link grail-nav-dropdown-link" href="/personal/recent" role="menuitem">
+                    <svg class="grail-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                    <span class="grail-nav-dropdown-text">
+                        <strong>Recently Viewed</strong>
+                        <small>Chronological history of visited topics</small>
+                    </span>
+                </NavLink>
+            </div>
+        </div>
+    </nav>
+}
+
+@code {
+    [Parameter]
+    public bool IsMobileDrawer { get; set; }
+}

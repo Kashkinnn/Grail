@@ -1,0 +1,32 @@
+﻿@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>THE GRAIL — System Error</PageTitle>
+
+<Breadcrumbs Items="@([("System Error", null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <div class="grail-section-num">System · Error</div>
+        <h1 class="grail-page-title">System Error</h1>
+        <p class="grail-page-subtitle">Something went wrong while rendering this page.</p>
+    </div>
+</div>
+
+<StatePanel IsError="true"
+            Title="An unexpected error occurred while processing your request."
+            Message="@(ShowRequestId ? $"Request ID: {RequestId}" : "Please return to the dashboard or try searching for the resource.")">
+    <div class="grail-btn-row">
+        <a href="/" class="grail-btn grail-btn-primary">Return to Dashboard</a>
+        <a href="/search" class="grail-btn">Open Global Search</a>
+    </div>
+</StatePanel>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

@@ -1,0 +1,22 @@
+﻿@page "/not-found"
+@layout MainLayout
+
+<PageTitle>THE GRAIL — Not Found</PageTitle>
+
+<Breadcrumbs Items="@([("Not Found", null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <div class="grail-section-num">Navigation · 404</div>
+        <h1 class="grail-page-title">Page Not Found</h1>
+        <p class="grail-page-subtitle">This route does not match any entry in The Grail.</p>
+    </div>
+</div>
+
+<StatePanel Title="Resource Not Found"
+            Message="The requested documentation page, mechanic, blueprint, or demonstration does not exist.">
+    <div class="grail-btn-row">
+        <a href="/" class="grail-btn grail-btn-pill">Return to Dashboard</a>
+        <a href="/search" class="grail-btn">Search The Grail</a>
+    </div>
+</StatePanel>

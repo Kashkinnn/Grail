@@ -1,0 +1,58 @@
+<div class="grail-codeblock">
+    <div class="grail-code-header">
+        <div class="grail-code-meta">
+            @if (!string.IsNullOrWhiteSpace(FileName))
+            {
+                <span class="grail-code-filename">@FileName</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(Engine))
+            {
+                <span class="grail-badge grail-badge-gold">@Engine</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(Language))
+            {
+                <span class="grail-badge">@Language</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(EngineVersion))
+            {
+                <span class="grail-badge">@EngineVersion</span>
+            }
+        </div>
+        <button type="button" class="grail-btn grail-btn-sm" data-copy-code aria-label="Copy source code">
+            Copy Code
+        </button>
+    </div>
+
+    <pre class="grail-raw-copy-source"><code>@Code.Trim()</code></pre>
+
+    <div class="grail-code-scroll" role="region" tabindex="0" aria-label="@(FileName ?? "Source code")">
+        <div class="grail-code-lines">
+            @{
+                var lines = CodeSyntaxHighlighter.HighlightLines(Code.Trim());
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    <div class="grail-code-row">
+                        <span class="grail-line-num">@(i + 1)</span>
+                        <span class="grail-line-code">@((MarkupString)lines[i])</span>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(SetupNotes))
+    {
+        <div class="grail-code-notes">
+            <strong>Setup &amp; Context:</strong> @SetupNotes
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Code { get; set; } = string.Empty;
+    [Parameter] public string? FileName { get; set; }
+    [Parameter] public string? Engine { get; set; }
+    [Parameter] public string? Language { get; set; }
+    [Parameter] public string? EngineVersion { get; set; }
+    [Parameter] public string? SetupNotes { get; set; }
+}

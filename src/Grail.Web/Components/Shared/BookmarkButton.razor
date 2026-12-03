@@ -1,0 +1,31 @@
+@inject IPersonalizationRepository Personalization
+
+<button type="button"
+        class="grail-btn grail-btn-sm grail-bookmark-btn @(_isBookmarked ? "grail-btn-primary" : "")"
+        data-bookmark-btn
+        data-kind="@EntityKind.ToString()"
+        data-slug="@Slug"
+        data-title="@Title"
+        data-subtitle="@Subtitle"
+        data-url="@Url"
+        aria-pressed="@(_isBookmarked ? "true" : "false")">
+    @(_isBookmarked ? "★ Bookmarked" : "☆ Bookmark")
+</button>
+
+@code {
+    [Parameter, EditorRequired] public EntityKind EntityKind { get; set; }
+    [Parameter, EditorRequired] public string Slug { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Subtitle { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Url { get; set; } = string.Empty;
+
+    private bool _isBookmarked;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(Slug))
+        {
+            _isBookmarked = await Personalization.IsBookmarkedAsync(EntityKind, Slug);
+        }
+    }
+}

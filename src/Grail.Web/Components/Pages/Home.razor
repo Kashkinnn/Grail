@@ -1,0 +1,247 @@
+﻿@page "/"
+@inject IMechanicRepository MechanicsRepo
+@inject IDemonstrationRepository DemoRepo
+@inject IPersonalizationRepository Personalization
+
+<PageTitle>THE GRAIL — Game Development Reference &amp; Encyclopedia</PageTitle>
+
+<div class="grail-page-header">
+    <div>
+        <div class="grail-badges grail-badges-lead">
+            <span class="grail-badge grail-badge-gold">Technical encyclopedia</span>
+            <span class="grail-badge">Godot · Unity · Unreal · MonoGame</span>
+        </div>
+        <h1 class="grail-page-title">Build games with clarity.</h1>
+        <p class="grail-page-subtitle">
+            Structured language guides, engine-specific mechanics, interactive 60Hz simulations, scene hierarchies, and clean starter repositories.
+        </p>
+    </div>
+    <div class="grail-header-actions">
+        <a href="/build/sandbox" class="grail-btn grail-btn-pill">Launch Sandbox</a>
+        <a href="/resources/forge" class="grail-btn">Browse Project Forge</a>
+    </div>
+</div>
+
+<!-- Direct Global Search Bar + Quick Topics -->
+<section class="grail-panel grail-panel-spaced" aria-label="Global Knowledge Search">
+    <form method="get" action="/search" class="grail-search-form">
+        <input class="grail-input grail-input-grow"
+               type="search"
+               name="q"
+               placeholder="Search languages (C#, C++, GDScript), mechanics (Coyote Time, FSM), or verified references..."
+               aria-label="Search The Grail" />
+        <button type="submit" class="grail-btn grail-btn-primary">Search Reference</button>
+    </form>
+    <div class="grail-badges">
+        <span class="grail-badges-label">Popular lookups:</span>
+        <a href="/search?q=c%23" class="grail-badge">C# Idioms</a>
+        <a href="/search?q=c%2B%2B" class="grail-badge">Unreal C++</a>
+        <a href="/build/mechanics/2d-platformer-movement" class="grail-badge">Coyote Time &amp; Jump Buffer</a>
+        <a href="/build/mechanics/finite-state-machine" class="grail-badge">Finite State Machine</a>
+        <a href="/build/blueprints/godot-platformer-player" class="grail-badge">Godot 4 Scene Tree</a>
+        <a href="/resources/debugging" class="grail-badge">Diagnostics &amp; Debugging</a>
+    </div>
+</section>
+
+<!-- Core Knowledge & Engine Matrix (Framer Bordered 4-Col Grid) -->
+<section class="grail-section">
+    <div class="grail-section-header">
+        <div>
+            <div class="grail-section-num">Reference architecture</div>
+            <h2 class="grail-section-title">Explore Every Discipline</h2>
+        </div>
+    </div>
+
+    <div class="grail-framer-grid">
+        <a href="/learn/languages" class="grail-card">
+            <span class="grail-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </span>
+            <div class="grail-cell-label">Learn · 7 Languages</div>
+            <h3 class="grail-card-title">Programming Languages</h3>
+            <p class="grail-card-desc">C#, C++, GDScript, Lua, JavaScript, Python, and GLSL idioms, memory habits, and curated references.</p>
+            <span class="grail-cell-action">Explore languages <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+        <a href="/learn/engines" class="grail-card">
+            <span class="grail-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </span>
+            <div class="grail-cell-label">Learn · 4 Engines</div>
+            <h3 class="grail-card-title">Game Engines</h3>
+            <p class="grail-card-desc">Unity 6, Godot 4, Unreal Engine 5, and MonoGame lifecycles, scene patterns, and learning tracks.</p>
+            <span class="grail-cell-action">Explore engines <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+        <a href="/learn/graphics" class="grail-card">
+            <span class="grail-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </span>
+            <div class="grail-cell-label">Learn · Rendering</div>
+            <h3 class="grail-card-title">Graphics &amp; Shaders</h3>
+            <p class="grail-card-desc">Draw-call batching, texture atlases, PBR Fresnel math, SDF shaders, and framebuffer post-processing.</p>
+            <span class="grail-cell-action">Explore graphics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+        <a href="/learn/math" class="grail-card">
+            <span class="grail-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="19" x2="20" y2="19"/><line x1="4" y1="19" x2="4" y2="5"/><polyline points="6 15 11 10 15 13 20 6"/></svg>
+            </span>
+            <div class="grail-cell-label">Learn · Linear Algebra</div>
+            <h3 class="grail-card-title">Mathematics &amp; Physics</h3>
+            <p class="grail-card-desc">Vectors, dot/cross checks, matrices, quaternions, exponential smoothing, and collision math.</p>
+            <span class="grail-cell-action">Explore math <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+        <a href="/learn/architecture" class="grail-card">
+            <span class="grail-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            </span>
+            <div class="grail-cell-label">Learn · Systems</div>
+            <h3 class="grail-card-title">Architecture &amp; Saves</h3>
+            <p class="grail-card-desc">Fixed-timestep simulation loops, ECS data locality, event decoupling, and atomic save versioning.</p>
+            <span class="grail-cell-action">Explore architecture <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+        <a href="/build/blueprints" class="grail-card">
+            <span class="grail-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+            </span>
+            <div class="grail-cell-label">Build · Interactive Trees</div>
+            <h3 class="grail-card-title">Scene Blueprints</h3>
+            <p class="grail-card-desc">Inspect node trees, colliders, HUD layers, and component properties across Godot, Unity, and Unreal.</p>
+            <span class="grail-cell-action">Inspect trees <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+        <a href="/resources/patterns" class="grail-card">
+            <span class="grail-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <div class="grail-cell-label">Resources · Patterns</div>
+            <h3 class="grail-card-title">Design Patterns</h3>
+            <p class="grail-card-desc">Observer, Object Pool, Command, Hierarchical FSM, Event Bus, and Spatial Hash Partitioning.</p>
+            <span class="grail-cell-action">Browse patterns <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+        <a href="/resources/debugging" class="grail-card">
+            <span class="grail-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div class="grail-cell-label">Resources · Diagnostics</div>
+            <h3 class="grail-card-title">Debugging &amp; Profiling</h3>
+            <p class="grail-card-desc">Symptom-to-fix diagnostic table for camera stutter, bullet tunneling, GC hitches, and replay desync.</p>
+            <span class="grail-cell-action">Diagnose bugs <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+    </div>
+</section>
+
+<!-- Quick Access: Interactive Demos & Core Mechanics -->
+<section class="grail-section">
+    <div class="grail-section-header">
+        <div>
+            <div class="grail-section-num">Interactive workbench</div>
+            <h2 class="grail-section-title">Playable Demonstrations &amp; Mechanics</h2>
+        </div>
+        <div class="grail-header-actions">
+            <a href="/build/demos" class="grail-btn grail-btn-sm">All Demonstrations</a>
+            <a href="/build/mechanics" class="grail-btn grail-btn-sm">All Mechanics</a>
+        </div>
+    </div>
+
+    <div class="grail-framer-grid">
+        @foreach (var d in _demos.Take(4))
+        {
+            <a href="@($"/build/demos/{d.Slug}")" class="grail-card">
+                <span class="grail-icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </span>
+                <div class="grail-cell-label">Demo · @d.Category</div>
+                <h3 class="grail-card-title">@d.Title</h3>
+                <p class="grail-card-desc">@d.Summary</p>
+                <span class="grail-cell-action">Run sandbox <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            </a>
+        }
+        @foreach (var m in _mechanics.Take(4))
+        {
+            <a href="@($"/build/mechanics/{m.Slug}")" class="grail-card">
+                <span class="grail-icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                </span>
+                <div class="grail-cell-label">@m.Category · @m.Difficulty</div>
+                <h3 class="grail-card-title">@m.Title</h3>
+                <p class="grail-card-desc">@m.Description</p>
+                <span class="grail-cell-action">Inspect mechanic <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            </a>
+        }
+    </div>
+</section>
+
+<!-- Personal Workspace: Bookmarks & Recently Viewed -->
+<section class="grail-section">
+    <div class="grail-section-header">
+        <div>
+            <div class="grail-section-num">Personal workspace</div>
+            <h2 class="grail-section-title">Saved Bookmarks &amp; Recent Trail</h2>
+        </div>
+    </div>
+
+    <div class="grail-grid-2">
+        <div class="grail-panel">
+            <div class="grail-section-header">
+                <h3 class="grail-card-title">Bookmarked resources</h3>
+                <a href="/personal/bookmarks" class="grail-btn grail-btn-sm">Manage (@_bookmarks.Count)</a>
+            </div>
+            @if (_bookmarks.Count == 0)
+            {
+                <p class="grail-card-desc">Bookmark any language, engine guide, mechanic, blueprint, or curated external resource to pin it here.</p>
+            }
+            else
+            {
+                <div class="grail-stack">
+                    @foreach (var b in _bookmarks.Take(5))
+                    {
+                        var isExt = b.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase);
+                        <a href="@b.Url"
+                           class="grail-card grail-card-row"
+                           target="@(isExt ? "_blank" : null)"
+                           rel="@(isExt ? "noopener noreferrer" : null)">
+                            <span class="grail-card-row-title">@b.Title</span>
+                            <span class="grail-badge">@b.EntityKind</span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="grail-panel">
+            <div class="grail-section-header">
+                <h3 class="grail-card-title">Recently viewed</h3>
+                <a href="/personal/recent" class="grail-btn grail-btn-sm">Full History</a>
+            </div>
+            @if (_recent.Count == 0)
+            {
+                <p class="grail-card-desc">Pages you inspect during your session are automatically recorded here.</p>
+            }
+            else
+            {
+                <div class="grail-stack">
+                    @foreach (var r in _recent.Take(5))
+                    {
+                        <a href="@r.Url" class="grail-card grail-card-row">
+                            <span class="grail-card-row-title">@r.Title</span>
+                            <span class="grail-badge">@r.EntityKind</span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private IReadOnlyList<Mechanic> _mechanics = [];
+    private IReadOnlyList<Demonstration> _demos = [];
+    private IReadOnlyList<Bookmark> _bookmarks = [];
+    private IReadOnlyList<RecentlyViewedItem> _recent = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mechanics = await MechanicsRepo.GetAllAsync();
+        _demos = await DemoRepo.GetAllAsync();
+        _bookmarks = await Personalization.GetBookmarksAsync();
+        _recent = await Personalization.GetRecentlyViewedAsync(5);
+    }
+}

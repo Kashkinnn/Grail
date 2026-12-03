@@ -1,0 +1,329 @@
+﻿@inherits LayoutComponentBase
+
+<div class="grail-shell">
+    <a href="#grail-main" class="grail-skip-link">Skip to main content</a>
+
+    <!-- Mobile slide-in navigation drawer (hidden on desktop above 960px) -->
+    <aside id="grail-sidebar" class="grail-sidebar" aria-label="Mobile Navigation">
+        <a href="/" class="grail-brand">
+            <div class="grail-brand-crest" aria-hidden="true">G</div>
+            <div>
+                <div class="grail-brand-title">The Grail</div>
+                <div class="grail-brand-sub">Game Dev Reference</div>
+            </div>
+        </a>
+        <NavMenu IsMobileDrawer="true" />
+        <div class="grail-sidebar-footer">
+            <span>.NET 10 LTS</span>
+            <span>SQLite FTS5</span>
+        </div>
+    </aside>
+    <div class="grail-sidebar-backdrop" data-sidebar-toggle aria-hidden="true"></div>
+
+    <div class="grail-main-wrap">
+        <header class="grail-topbar">
+            <div class="grail-topbar-left">
+                <button type="button" class="grail-btn grail-mobile-toggle" data-sidebar-toggle aria-label="Toggle navigation menu" aria-controls="grail-sidebar">
+                    <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                    <span class="grail-btn-label">Menu</span>
+                </button>
+                <a href="/" class="grail-brand grail-topbar-brand">
+                    <div class="grail-brand-crest" aria-hidden="true">G</div>
+                    <div class="grail-brand-title">The Grail</div>
+                </a>
+                <NavMenu />
+            </div>
+
+            <div class="grail-topbar-center">
+                <button type="button" class="grail-search-trigger" data-search-open aria-label="Open quick search dialog">
+                    <svg class="grail-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    <span class="grail-search-trigger-text">Search docs, engines, sandbox...</span>
+                    <span class="grail-kbd">Ctrl+K</span>
+                </button>
+            </div>
+
+            <div class="grail-topbar-right">
+                <a href="/search" class="grail-topbar-link" aria-label="Filter Search">
+                    <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+                    <span class="grail-btn-label">Filter</span>
+                </a>
+                <a href="/build/sandbox" class="grail-btn grail-btn-sm" aria-label="User Code Sandbox">
+                    <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m8 9 3 3-3 3" /><path d="M13 15h3" /></svg>
+                    <span class="grail-btn-label">Sandbox</span>
+                </a>
+                <a href="/resources/forge" class="grail-btn grail-btn-sm grail-btn-pill" aria-label="Project Forge">
+                    <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+                    <span class="grail-btn-label">Project Forge</span>
+                </a>
+            </div>
+        </header>
+
+        <main id="grail-main" class="grail-content" tabindex="-1">
+            @Body
+        </main>
+    </div>
+</div>
+
+<!-- Click Pop-Up Navigation Mini Menu -->
+<div id="grail-nav-popup" class="grail-nav-popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="grail-nav-popup-title">
+    <div class="grail-nav-popup">
+        <div class="grail-nav-popup-header">
+            <div class="grail-nav-popup-heading">
+                <div class="grail-section-num">Navigation menu</div>
+                <h2 id="grail-nav-popup-title" class="grail-nav-popup-title">Build</h2>
+                <p id="grail-nav-popup-subtitle" class="grail-nav-popup-subtitle">Interactive sandboxes, mechanics, scene hierarchies, and 60Hz simulations.</p>
+            </div>
+            <button type="button" class="grail-btn grail-btn-sm" data-nav-popup-close aria-label="Close navigation mini menu">Esc</button>
+        </div>
+
+        <div class="grail-nav-popup-tabs" role="tablist" aria-label="Navigation sections">
+            <button type="button" class="grail-chip" data-nav-popup-tab="overview">Overview</button>
+            <button type="button" class="grail-chip" data-nav-popup-tab="learn">Learn</button>
+            <button type="button" class="grail-chip" data-nav-popup-tab="build">Build</button>
+            <button type="button" class="grail-chip" data-nav-popup-tab="resources">Resources</button>
+            <button type="button" class="grail-chip" data-nav-popup-tab="personal">Personal</button>
+        </div>
+
+        <div class="grail-nav-popup-body">
+            <div class="grail-nav-popup-grid grail-tab-pane-hidden" data-nav-popup-panel="overview">
+                <a href="/" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Dashboard</strong>
+                            <span class="grail-badge">/</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Central command hub with global search, discipline cards, featured 60Hz demos, and recent lookups.</p>
+                    </div>
+                </a>
+                <a href="/search" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Filter Search</strong>
+                            <span class="grail-badge">/search</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Full-text SQLite FTS5 search with instant filtering by engine, programming language, difficulty, and category.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="grail-nav-popup-grid grail-tab-pane-hidden" data-nav-popup-panel="learn">
+                <a href="/learn/languages" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4" /><path d="m16 8 4 4-4 4" /><path d="m13.5 5-3 14" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Programming Languages</strong>
+                            <span class="grail-badge">7 guides</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Idioms, memory habits, and game-loop syntax across C#, C++, GDScript, Lua, JavaScript, Python, and GLSL.</p>
+                    </div>
+                </a>
+                <a href="/learn/engines" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Game Engines</strong>
+                            <span class="grail-badge">4 engines</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Lifecycle callbacks, scene composition, and tooling workflows for Unity 6, Godot 4, Unreal Engine 5, and MonoGame.</p>
+                    </div>
+                </a>
+                <a href="/learn/graphics" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Graphics &amp; Rendering</strong>
+                            <span class="grail-badge">Shaders</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Draw-call batching, texture atlases, PBR Fresnel math, SDF shaders, and multi-pass framebuffer post-processing.</p>
+                    </div>
+                </a>
+                <a href="/learn/math" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H6l6 7-6 7h12" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Game Mathematics</strong>
+                            <span class="grail-badge">Linear algebra</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Vectors, dot/cross checks, transformation matrices, quaternions, and frame-rate independent damping formulas.</p>
+                    </div>
+                </a>
+                <a href="/learn/architecture" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="6" height="5" rx="1" /><rect x="15" y="16" width="6" height="5" rx="1" /><path d="M12 8v5M6 16v-1.5a1.5 1.5 0 0 1 1.5-1.5h9a1.5 1.5 0 0 1 1.5 1.5V16" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Game Architecture</strong>
+                            <span class="grail-badge">Systems</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Fixed-timestep accumulator loops, Entity Component Systems, decoupled buses, and atomic versioned saves.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="grail-nav-popup-grid grail-tab-pane-hidden" data-nav-popup-panel="build">
+                <a href="/build/sandbox" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m8 9 3 3-3 3" /><path d="M13 15h3" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>User Code Sandbox</strong>
+                            <span class="grail-badge grail-badge-gold">Interactive</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Pick Top-Down, Platformer, or 3D, choose C#, GDScript, C++, Lua, JS, or Python, and write live 60Hz code.</p>
+                    </div>
+                </a>
+                <a href="/build/mechanics" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13h6l-1 8 8-10h-6l1-8Z" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Mechanics Library</strong>
+                            <span class="grail-badge">10 mechanics</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Side-by-side implementations across Godot, Unity, Unreal, and MonoGame for core movement and combat systems.</p>
+                    </div>
+                </a>
+                <a href="/build/blueprints" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="4" rx="1" /><rect x="14" y="10" width="7" height="4" rx="1" /><rect x="14" y="17" width="7" height="4" rx="1" /><path d="M6.5 7v11a1 1 0 0 0 1 1H14M6.5 12H14" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Scene Blueprints</strong>
+                            <span class="grail-badge">Node trees</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Interactive node trees and component inspectors showing clean collision, camera, and HUD hierarchies.</p>
+                    </div>
+                </a>
+                <a href="/build/demos" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="m10 8.5 5.5 3.5-5.5 3.5v-7Z" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Demonstrations</strong>
+                            <span class="grail-badge">60Hz Canvas</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Playable HTML5 canvas simulations with parameter tuning sliders for jump arcs, top-down motion, and cameras.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="grail-nav-popup-grid grail-tab-pane-hidden" data-nav-popup-panel="resources">
+                <a href="/resources/forge" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Project Forge</strong>
+                            <span class="grail-badge">.ZIP starters</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Generate and download clean starter archives for Godot, Unity, Unreal, C#, and MonoGame with verified namespaces.</p>
+                    </div>
+                </a>
+                <a href="/resources/snippets" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Code Snippets</strong>
+                            <span class="grail-badge">Copy-ready</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Ready-to-paste utility functions, shaders, easing curves, and pooling helpers filtered by language and engine.</p>
+                    </div>
+                </a>
+                <a href="/resources/patterns" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="3.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" /><path d="m7.5 14 3.5 6H4l3.5-6Z" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Design Patterns</strong>
+                            <span class="grail-badge">Architecture</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Practical game-dev breakdowns of Observer, Object Pool, Command, State Machine, and Service Locator.</p>
+                    </div>
+                </a>
+                <a href="/resources/debugging" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Debugging Reference</strong>
+                            <span class="grail-badge">Diagnostics</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Symptom-to-cause diagnostic guides for physics tunneling, GC allocation spikes, camera jitter, and replay desync.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="grail-nav-popup-grid grail-tab-pane-hidden" data-nav-popup-panel="personal">
+                <a href="/personal/bookmarks" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1Z" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Bookmarks</strong>
+                            <span class="grail-badge">Saved</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Access your bookmarked articles, mechanics, blueprints, demonstrations, and verified external references.</p>
+                    </div>
+                </a>
+                <a href="/personal/recent" class="grail-nav-popup-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                    </span>
+                    <div class="grail-nav-popup-card-body">
+                        <div class="grail-nav-popup-card-top">
+                            <strong>Recently Viewed</strong>
+                            <span class="grail-badge">History</span>
+                        </div>
+                        <p class="grail-nav-popup-summary">Automatic chronological trail of the last 25 articles, blueprints, and demos you opened across sessions.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Global Search Command Palette -->
+<div id="grail-search-modal" class="grail-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="grail-search-label">
+    <div class="grail-modal">
+        <div class="grail-modal-header">
+            <svg class="grail-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <span id="grail-search-label" class="grail-sr-only">Search The Grail</span>
+            <input id="grail-search-input"
+                   class="grail-modal-input"
+                   type="search"
+                   placeholder="Type a language (C#, C++, GDScript), engine, mechanic, or pattern..."
+                   autocomplete="off" />
+            <button type="button" class="grail-btn grail-btn-sm" data-search-close>Esc</button>
+        </div>
+        <div id="grail-search-results" class="grail-modal-results">
+            <div class="grail-state-panel">
+                Search across 7 programming languages, 4 game engines, 10 mechanics, scene blueprints, interactive sandbox, and starter archives.
+            </div>
+        </div>
+    </div>
+</div>

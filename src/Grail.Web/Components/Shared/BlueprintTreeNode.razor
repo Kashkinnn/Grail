@@ -1,0 +1,36 @@
+@using System.Text.Json
+
+<div class="grail-tree-node" data-node-id="@Node.Id">
+    <div class="grail-tree-line">
+        @if (Node.Children.Count > 0)
+        {
+            <button type="button" class="grail-tree-toggle" data-tree-toggle="@Node.Id" aria-expanded="true" aria-label="Expand or collapse @Node.Name" title="Expand/Collapse">▾</button>
+        }
+        else
+        {
+            <span class="grail-tree-leaf" aria-hidden="true"></span>
+        }
+        <button type="button"
+                class="grail-tree-row @(IsRoot ? "selected" : "")"
+                data-tree-select="@Node.Id"
+                data-node-json="@JsonSerializer.Serialize(Node)">
+            <span class="grail-tree-name">@Node.Name</span>
+            <span class="grail-badge grail-tree-type">@Node.NodeType</span>
+        </button>
+    </div>
+
+    @if (Node.Children.Count > 0)
+    {
+        <div class="grail-tree-children" data-tree-children="@Node.Id">
+            @foreach (var child in Node.Children)
+            {
+                <BlueprintTreeNode Node="child" IsRoot="false" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public BlueprintNodeDto Node { get; set; } = null!;
+    [Parameter] public bool IsRoot { get; set; }
+}
