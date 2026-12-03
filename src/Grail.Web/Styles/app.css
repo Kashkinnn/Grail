@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@source "../Components";
+
+@custom-variant light (&:where(.light, .light *));
+
+@theme {
+  /* Charcoal & Warm Gold design tokens exposed to Tailwind utilities */
+  --color-grail-bg: var(--bg-primary);
+  --color-grail-bg-secondary: var(--bg-secondary);
+  --color-grail-surface: var(--bg-surface);
+  --color-grail-elevated: var(--bg-elevated);
+  --color-grail-code: var(--bg-code);
+  --color-grail-border: var(--border-default);
+  --color-grail-border-strong: var(--border-strong);
+  --color-grail-text: var(--text-primary);
+  --color-grail-text-secondary: var(--text-secondary);
+  --color-grail-muted: var(--text-muted);
+  --color-grail-gold: var(--accent);
+  --color-grail-gold-hover: var(--accent-hover);
+
+  --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+}
+
+@layer utilities {
+  .measure-prose {
+    max-width: 72ch;
+  }
+}
