@@ -28,15 +28,16 @@
 
 ## Design System & Accessibility
 
-- **Charcoal & Warm Gold Theme:** Calm technical reference palette (`#0B0D10` / `#181D24` / `#F0F0EC` / `#C5A45D`) with a persisted **Light / Dark theme toggle** (`localStorage` + `prefers-color-scheme`) initialized before first paint via CSP-safe external `theme-init.js`.
+- **Tailwind CSS v4 + Charcoal & Warm Gold Theme:** Compiled via `@tailwindcss/cli` (`src/Grail.Web/Styles/app.css` → `wwwroot/css/tailwind.css`) with custom `@theme` tokens matching the calm technical reference palette (`#0B0D10` / `#181D24` / `#F0F0EC` / `#C5A45D`) and a persisted **Light / Dark theme toggle** (`localStorage` + `prefers-color-scheme`) initialized before first paint via CSP-safe external `theme-init.js`.
 - **Reading Ergonomics:** Inter + JetBrains Mono typography, `16px` base scale, `72ch` prose reading measure, high-contrast syntax highlighting, and scrollable code blocks with live-region copy feedback.
-- **WCAG 2.2 AA Accessibility:** Keyboard-accessible disclosure dropdown navigation, `Ctrl+K` command palette focus trapping and restoration, skip-to-content link, `aria-live="polite"` announcements, 44px mobile tap targets, and `prefers-reduced-motion` support across CSS and `<canvas>` simulations.
+- **WCAG 2.2 AA Accessibility:** Keyboard-accessible disclosure dropdown navigation, `Ctrl+K` command palette and mobile drawer focus trapping/restoration, skip-to-content link, `aria-live="polite"` announcements, 44px mobile tap targets, and `prefers-reduced-motion` support across CSS and `<canvas>` simulations.
 
 ---
 
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (verified on `10.0.404`)
+- [Node.js 20+](https://nodejs.org/) *(optional — only needed to rebuild `wwwroot/css/tailwind.css` after editing Tailwind classes)*
 
 ---
 
@@ -46,13 +47,16 @@
 # 1. Restore dependencies
 dotnet restore
 
-# 2. Build the solution
+# 2. (Optional) Rebuild Tailwind CSS v4 bundle after editing Razor/CSS
+cd src/Grail.Web && npm install && npm run build:css && cd ../..
+
+# 3. Build the solution
 dotnet build
 
-# 3. Run the automated test suite (xUnit, bUnit, WebApplicationFactory)
+# 4. Run the automated test suite (xUnit, bUnit, WebApplicationFactory)
 dotnet test
 
-# 4. Launch THE GRAIL web application
+# 5. Launch THE GRAIL web application
 dotnet run --project src/Grail.Web
 ```
 

@@ -175,6 +175,7 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
         Assert.DoesNotContain("script-src 'self' 'unsafe-inline'", csp);
 
         var html = await resp.Content.ReadAsStringAsync();
+        Assert.Contains("tailwind", html);
         Assert.Contains("theme-init", html);
         Assert.Contains("data-theme-toggle", html);
         Assert.Contains("data-sidebar-close", html);
@@ -182,5 +183,10 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
         Assert.Contains("aria-live=\"polite\"", html);
         Assert.Contains("class=\"grail-skip-link\"", html);
         Assert.Contains("href=\"#grail-main\"", html);
+
+        var cssResp = await client.GetAsync("/css/tailwind.css");
+        Assert.Equal(HttpStatusCode.OK, cssResp.StatusCode);
+        var cssText = await cssResp.Content.ReadAsStringAsync();
+        Assert.Contains("tailwindcss", cssText);
     }
 }
