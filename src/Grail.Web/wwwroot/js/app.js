@@ -1,79 +1,34 @@
 import { mountDemo, unmountDemo, mountSandbox, unmountSandbox } from './demo-harness.js';
 
 let lastFocusBeforeModal = null;
-let lastFocusBeforeNavPopup = null;
 let globalListenersAttached = false;
 let activeNavGroup = null;
 
-const NAV_POPUP_GROUPS = {
-    overview: {
-        title: 'Overview',
-        subtitle: 'Jump to the dashboard hub or run multi-attribute search queries.'
-    },
-    learn: {
-        title: 'Learn',
-        subtitle: 'Deep technical guides for programming languages, engines, graphics, math, and architecture.'
-    },
-    build: {
-        title: 'Build',
-        subtitle: 'Hands-on code sandbox, game mechanics, scene hierarchies, and live 60Hz simulations.'
-    },
-    resources: {
-        title: 'Resources',
-        subtitle: 'Starter .ZIP archives, reusable code snippets, design patterns, and diagnostic tables.'
-    },
-    personal: {
-        title: 'Personal',
-        subtitle: 'Your saved bookmarks and recently inspected documentation across sessions.'
-    }
-};
-
-function openNavPopup(group) {
-    const popup = document.getElementById('grail-nav-popup');
-    if (!popup || !NAV_POPUP_GROUPS[group]) return;
-
-    if (!popup.classList.contains('open')) {
-        lastFocusBeforeNavPopup = document.activeElement;
-    }
+function openNavDropdown(group) {
+    closeAllNavDropdowns(false);
+    const item = document.querySelector(`.grail-nav-item[data-nav-group="${group}"]`);
+    const trigger = item?.querySelector('[data-nav-trigger]');
+    if (!item || !trigger) return;
 
     activeNavGroup = group;
-    const meta = NAV_POPUP_GROUPS[group];
-    const titleEl = document.getElementById('grail-nav-popup-title');
-    const subEl = document.getElementById('grail-nav-popup-subtitle');
-    if (titleEl) titleEl.textContent = meta.title;
-    if (subEl) subEl.textContent = meta.subtitle;
-
-    document.querySelectorAll('[data-nav-trigger]').forEach((btn) => {
-        btn.setAttribute('aria-expanded', String(btn.getAttribute('data-nav-trigger') === group));
-    });
-
-    popup.querySelectorAll('[data-nav-popup-tab]').forEach((tab) => {
-        const active = tab.getAttribute('data-nav-popup-tab') === group;
-        tab.classList.toggle('active', active);
-        tab.setAttribute('aria-selected', String(active));
-    });
-
-    popup.querySelectorAll('[data-nav-popup-panel]').forEach((panel) => {
-        const show = panel.getAttribute('data-nav-popup-panel') === group;
-        panel.classList.toggle('grail-tab-pane-hidden', !show);
-    });
-
-    popup.classList.add('open');
-    document.body.classList.add('grail-nav-popup-open');
+    item.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
 }
 
-function closeNavPopup() {
-    const popup = document.getElementById('grail-nav-popup');
+function closeAllNavDropdowns(restoreFocus = false) {
+    const prevGroup = activeNavGroup;
     activeNavGroup = null;
+    document.querySelectorAll('.grail-nav-item.open').forEach((item) => {
+        item.classList.remove('open');
+    });
     document.querySelectorAll('[data-nav-trigger]').forEach((btn) => {
         btn.setAttribute('aria-expanded', 'false');
     });
-    if (!popup || !popup.classList.contains('open')) return;
-
-    popup.classList.remove('open');
-    document.body.classList.remove('grail-nav-popup-open');
-    if (lastFocusBeforeNavPopup instanceof HTMLElement) {
-        lastFocusBeforeNavPopup.focus();
+    if (restoreFocus && prevGroup) {
+        const trigger = document.querySelector(`[data-nav-trigger="${prevGroup}"]`);
+        if (trigger instanceof HTMLElement) {
+            trigger.focus();
+        }
     }
 }
 
@@ -84,11 +39,11 @@ function initGlobalListeners() {
     document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
-            closeNavPopup();
+            closeAllNavDropdowns(false);
             openSearchModal();
         } else if (e.key === 'Escape') {
             closeSearchModal();
-            closeNavPopup();
+            closeAllNavDropdowns(true);
             const sb = document.getElementById('grail-sidebar');
             if (sb?.classList.contains('open')) {
                 sb.classList.remove('open');
@@ -105,26 +60,20 @@ function initGlobalListeners() {
         if (navTrigger instanceof HTMLElement) {
             const group = navTrigger.dataset.navTrigger;
             if (group) {
-                if (activeNavGroup === group && document.getElementById('grail-nav-popup')?.classList.contains('open')) {
-                    closeNavPopup();
+                if (activeNavGroup === group) {
+                    closeAllNavDropdowns(false);
                 } else {
                     closeSearchModal();
-                    openNavPopup(group);
+                    openNavDropdown(group);
                 }
             }
             return;
         }
 
-        const navPopupTab = target.closest('[data-nav-popup-tab]');
-        if (navPopupTab instanceof HTMLElement) {
-            const group = navPopupTab.dataset.navPopupTab;
-            if (group) openNavPopup(group);
-            return;
-        }
-
-        if (target.closest('[data-nav-popup-close]') || target.id === 'grail-nav-popup' || target.closest('.grail-nav-popup-card')) {
-            closeNavPopup();
-            if (!target.closest('.grail-nav-popup-card')) return;
+        if (target.closest('.grail-nav-dropdown-link')) {
+            closeAllNavDropdowns(false);
+        } else if (activeNavGroup && !target.closest('.grail-nav-item')) {
+            closeAllNavDropdowns(false);
         }
 
         if (target.closest('[data-sidebar-toggle]')) {
@@ -548,7 +497,7 @@ function initPageModules() {
     initGlobalListeners();
     syncThemeToggle();
     initSearchInput();
-    closeNavPopup();
+    closeAllNavDropdowns(false);
     document.getElementById('grail-sidebar')?.classList.remove('open');
     document.body.classList.remove('grail-drawer-open');
 

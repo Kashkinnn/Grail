@@ -135,16 +135,17 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
     }
 
     [Fact]
-    public async Task SandboxAndHeaderNavigation_RenderModesLanguagesAndPopupMiniMenu()
+    public async Task SandboxAndHeaderNavigation_RenderModesLanguagesAndAccessibleDropdowns()
     {
         using var client = factory.CreateClient();
         var html = await client.GetStringAsync("/build/sandbox");
 
-        // Header navigation hover menus and click pop-up mini menu with option summaries
+        // Header navigation accessible disclosure dropdowns (redundant popup modal removed)
         Assert.Contains("data-nav-trigger=\"build\"", html);
+        Assert.Contains("aria-controls=\"grail-nav-menu-build\"", html);
+        Assert.Contains("id=\"grail-nav-menu-build\"", html);
         Assert.Contains("grail-nav-hover-menu", html);
-        Assert.Contains("id=\"grail-nav-popup\"", html);
-        Assert.Contains("grail-nav-popup-summary", html);
+        Assert.DoesNotContain("id=\"grail-nav-popup\"", html);
 
         // User Sandbox archetypes, languages, editor, and live canvas stage
         Assert.Contains("data-sandbox-mode=\"topdown\"", html);

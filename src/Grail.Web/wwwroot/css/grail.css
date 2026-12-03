@@ -609,18 +609,13 @@ a:hover {
 }
 
 .grail-nav-item:hover > .grail-nav-hover-menu,
+.grail-nav-item.open > .grail-nav-hover-menu,
 .grail-nav-item:focus-within > .grail-nav-hover-menu {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: translateY(0);
   transition-delay: 0s;
-}
-
-body.grail-nav-popup-open .grail-nav-hover-menu {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
 }
 
 .grail-nav-dropdown-link {
