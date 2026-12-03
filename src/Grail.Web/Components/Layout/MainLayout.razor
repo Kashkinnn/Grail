@@ -5,15 +5,15 @@
 
     <!-- Mobile slide-in navigation drawer (hidden on desktop above 960px) -->
     <aside id="grail-sidebar" class="grail-sidebar" aria-label="Mobile Navigation">
-        <div class="grail-sidebar-header">
+        <div class="grail-sidebar-header flex items-center justify-between gap-2">
             <a href="/" class="grail-brand">
                 <div class="grail-brand-crest" aria-hidden="true">G</div>
                 <div>
-                    <div class="grail-brand-title">The Grail</div>
-                    <div class="grail-brand-sub">Game Dev Reference</div>
+                    <div class="grail-brand-title font-semibold tracking-tight text-grail-text">The Grail</div>
+                    <div class="grail-brand-sub text-grail-muted">Game Dev Reference</div>
                 </div>
             </a>
-            <button type="button" class="grail-btn grail-btn-sm" data-sidebar-close aria-label="Close navigation menu">Close</button>
+            <button type="button" class="grail-btn grail-btn-sm transition-colors" data-sidebar-close aria-label="Close navigation menu">Close</button>
         </div>
         <NavMenu IsMobileDrawer="true" />
         <div class="grail-sidebar-footer">

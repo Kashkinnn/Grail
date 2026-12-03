@@ -1,5 +1,5 @@
-<div class="grail-state-panel @(IsError ? "grail-state-panel-error" : "")" role="@(IsError ? "alert" : "status")">
-    <svg class="grail-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<div class="grail-state-panel rounded-xl border border-grail-border bg-grail-surface/80 @(IsError ? "grail-state-panel-error" : "")" role="@(IsError ? "alert" : "status")">
+    <svg class="grail-state-icon mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         @if (IsError)
         {
             <circle cx="12" cy="12" r="9" />
@@ -11,8 +11,8 @@
             <path d="m20 20-3.5-3.5" />
         }
     </svg>
-    <h2 class="grail-state-title @(IsError ? "grail-state-title-error" : "")">@Title</h2>
-    <div class="grail-state-message">@Message</div>
+    <h2 class="grail-state-title tracking-tight @(IsError ? "grail-state-title-error" : "")">@Title</h2>
+    <div class="grail-state-message measure-prose mx-auto leading-relaxed">@Message</div>
     @if (ChildContent is not null)
     {
         <div class="grail-state-extra">@ChildContent</div>

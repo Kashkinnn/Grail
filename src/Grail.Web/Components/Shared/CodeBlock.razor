@@ -1,9 +1,9 @@
-<div class="grail-codeblock">
-    <div class="grail-code-header">
-        <div class="grail-code-meta">
+<div class="grail-codeblock rounded-xl border border-grail-border bg-grail-code overflow-hidden">
+    <div class="grail-code-header flex flex-wrap items-center justify-between gap-3 bg-grail-bg-secondary">
+        <div class="grail-code-meta flex flex-wrap items-center gap-2">
             @if (!string.IsNullOrWhiteSpace(FileName))
             {
-                <span class="grail-code-filename">@FileName</span>
+                <span class="grail-code-filename font-mono text-grail-text">@FileName</span>
             }
             @if (!string.IsNullOrWhiteSpace(Engine))
             {
@@ -18,7 +18,7 @@
                 <span class="grail-badge">@EngineVersion</span>
             }
         </div>
-        <button type="button" class="grail-btn grail-btn-sm" data-copy-code aria-label="@($"Copy {FileName ?? Language ?? "source"} code")">
+        <button type="button" class="grail-btn grail-btn-sm transition-colors" data-copy-code aria-label="@($"Copy Code: {FileName ?? Language ?? "source"}")">
             Copy Code
         </button>
     </div>
@@ -26,13 +26,13 @@
     <pre class="grail-raw-copy-source"><code>@Code.Trim()</code></pre>
 
     <div class="grail-code-scroll" role="region" tabindex="0" aria-label="@(FileName ?? "Source code")">
-        <div class="grail-code-lines">
+        <div class="grail-code-lines font-mono">
             @{
                 var lines = CodeSyntaxHighlighter.HighlightLines(Code.Trim());
                 for (int i = 0; i < lines.Count; i++)
                 {
                     <div class="grail-code-row">
-                        <span class="grail-line-num">@(i + 1)</span>
+                        <span class="grail-line-num select-none" aria-hidden="true">@(i + 1)</span>
                         <span class="grail-line-code">@((MarkupString)lines[i])</span>
                     </div>
                 }
