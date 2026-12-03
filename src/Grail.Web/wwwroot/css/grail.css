@@ -91,9 +91,13 @@ html.dark {
   --scrollbar-thumb: rgba(240, 240, 236, 0.18);
   --scrollbar-thumb-hover: rgba(240, 240, 236, 0.32);
 
-  /* Typography — Inter & JetBrains Mono */
+  /* Typography — Retro Pixel display/UI + Inter prose + JetBrains Mono code */
   --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-pixel-ui: 'Silkscreen', 'JetBrains Mono', monospace;
+  --pixel-shadow: #040507;
+  --pixel-dot: rgba(197, 164, 93, 0.08);
 
   --text-xs: 0.8125rem;    /* 13px */
   --text-sm: 0.875rem;     /* 14px */
@@ -133,17 +137,17 @@ html.dark {
   --control-h: 38px;
   --control-h-sm: 34px;
 
-  /* Shape family */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-pill: 10px;
-  --radius-tile: 12px;
-  --radius-lg: 14px;
-  --radius-grid: 16px;
+  /* Crisp 0px retro pixel corners */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-pill: 0px;
+  --radius-tile: 0px;
+  --radius-lg: 0px;
+  --radius-grid: 0px;
 
-  /* Subtle elevation for overlays only */
-  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
-  --shadow-sm: none;
+  /* Hard-edge pixel drop shadows */
+  --shadow-lg: 6px 6px 0 var(--pixel-shadow);
+  --shadow-sm: 3px 3px 0 var(--pixel-shadow);
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -228,7 +232,10 @@ html.light {
   --scrollbar-thumb: rgba(21, 24, 30, 0.22);
   --scrollbar-thumb-hover: rgba(21, 24, 30, 0.38);
 
-  --shadow-lg: 0 20px 48px rgba(21, 24, 30, 0.14);
+  --pixel-shadow: #c2bab0;
+  --pixel-dot: rgba(120, 87, 23, 0.09);
+  --shadow-lg: 6px 6px 0 var(--pixel-shadow);
+  --shadow-sm: 3px 3px 0 var(--pixel-shadow);
 }
 
 @layer components {
@@ -333,10 +340,263 @@ a:hover {
   min-height: 100dvh;
 }
 
-/* Desktop hides side drawer; <=960px media query below restores it as slide-in drawer */
-.grail-sidebar,
+/* Always-available slide-in retro pixel navigation drawer */
+.grail-sidebar {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(336px, 88vw);
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg-primary);
+  border-right: 3px solid var(--border-strong);
+  overflow: hidden;
+  z-index: 60;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform var(--dur-slow) var(--ease), visibility 0s linear var(--dur-slow);
+}
+
+.grail-sidebar.open {
+  transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s;
+  box-shadow: 8px 0 0 var(--pixel-shadow);
+}
+
 .grail-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  z-index: 55;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-slow) var(--ease);
+}
+
+.grail-sidebar.open + .grail-sidebar-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Drawer top emblem with pixelated circle & slowly spinning pixel "G" */
+.grail-sidebar-top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-6) var(--space-4) var(--space-5);
+  background: var(--bg-secondary);
+  border-bottom: 2px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.grail-sidebar-close-btn {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  font-family: var(--font-pixel-ui);
+  font-size: 0.72rem;
+  gap: 5px;
+}
+
+.grail-pixel-emblem-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--text-primary);
+  gap: var(--space-2);
+}
+
+.grail-pixel-emblem-link:hover {
+  color: var(--text-primary);
+}
+
+.grail-pixel-circle {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(4px 4px 0 var(--pixel-shadow));
+}
+
+.grail-pixel-circle-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.grail-px-fill {
+  fill: var(--bg-surface);
+}
+
+.grail-px-ring {
+  fill: var(--accent);
+}
+
+.grail-px-glint {
+  fill: var(--accent-hover);
+  opacity: 0.65;
+}
+
+.grail-pixel-logo-spin {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-size: 2.05rem;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 3px 3px 0 var(--pixel-shadow);
+  animation: grail-pixel-spin 12s linear infinite;
+  transform-origin: center center;
+  user-select: none;
+}
+
+@keyframes grail-pixel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.grail-pixel-emblem-title {
+  margin-top: var(--space-1);
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+}
+
+.grail-pixel-emblem-sub {
+  font-family: var(--font-pixel-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+/* Segmented expandable navigation inside the drawer */
+.grail-drawer-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.grail-drawer-group {
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-default);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+
+.grail-drawer-group.open {
+  border-color: var(--accent-border);
+}
+
+.grail-drawer-group-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 11px 14px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-family: var(--font-pixel-ui);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.grail-drawer-group-btn:hover {
+  background: var(--nav-hover-bg);
+  color: var(--accent);
+}
+
+.grail-drawer-group.open > .grail-drawer-group-btn {
+  background: var(--nav-active-bg);
+  color: var(--accent);
+  border-bottom: 2px solid var(--border-default);
+}
+
+.grail-drawer-group-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.grail-drawer-group-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.grail-drawer-chevron {
+  display: inline-block;
+  font-size: 0.9rem;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.grail-drawer-group.open .grail-drawer-chevron {
+  transform: rotate(90deg);
+}
+
+.grail-drawer-group-panel {
   display: none;
+  flex-direction: column;
+  padding: var(--space-2);
+  gap: 2px;
+  background: var(--bg-primary);
+}
+
+.grail-drawer-group.open > .grail-drawer-group-panel {
+  display: flex;
+}
+
+.grail-burger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-h);
+  padding: 0 12px;
+  font-family: var(--font-pixel-ui);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  border: 2px solid var(--accent-border);
+  background: var(--bg-surface);
+  color: var(--accent);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+
+.grail-burger-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+.grail-burger-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
 }
 
 .grail-brand {
@@ -2887,6 +3147,91 @@ html.light .grail-theme-toggle .grail-theme-icon-moon {
   padding-right: var(--space-3);
 }
 
+  /* Retro Pixel UI global surface, typography, and tactile button overrides */
+  body.grail-body {
+    background-image: radial-gradient(var(--pixel-dot) 1.25px, transparent 1.25px);
+    background-size: 20px 20px;
+  }
+
+  .grail-topbar {
+    border-bottom: 2px solid var(--border-strong);
+  }
+
+  .grail-brand-crest {
+    font-family: var(--font-pixel);
+    font-size: 0.85rem;
+    border: 2px solid var(--accent);
+    background: var(--bg-surface);
+    color: var(--accent);
+    box-shadow: 2px 2px 0 var(--pixel-shadow);
+  }
+
+  .grail-brand-title {
+    font-family: var(--font-pixel);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+  }
+
+  .grail-page-title {
+    font-family: var(--font-pixel);
+    font-size: clamp(1.35rem, 2.7vw, 2.15rem);
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    text-shadow: 3px 3px 0 var(--pixel-shadow);
+  }
+
+  .grail-section-title {
+    font-family: var(--font-pixel-ui);
+    letter-spacing: 0.02em;
+  }
+
+  .grail-section-num,
+  .grail-cell-label,
+  .grail-badge,
+  .grail-kbd,
+  .grail-sidebar-footer {
+    font-family: var(--font-pixel-ui);
+    letter-spacing: 0.05em;
+  }
+
+  .grail-btn {
+    border-width: 2px;
+    font-family: var(--font-pixel-ui);
+    letter-spacing: 0.03em;
+    box-shadow: 3px 3px 0 var(--pixel-shadow);
+    transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+
+  .grail-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--pixel-shadow);
+  }
+
+  .grail-panel,
+  .grail-codeblock,
+  .grail-modal,
+  .grail-state-panel,
+  .grail-framer-grid {
+    border-width: 2px;
+    box-shadow: 4px 4px 0 var(--pixel-shadow);
+  }
+
+  .grail-input,
+  .grail-select,
+  .grail-search-trigger {
+    border-width: 2px;
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.25);
+  }
+
+  .grail-badge {
+    border-width: 2px;
+  }
+
+  .grail-icon-tile {
+    border-width: 2px;
+    box-shadow: 2px 2px 0 var(--pixel-shadow);
+  }
+
 /* Comfortable touch targets on narrow mobile screens (WCAG 2.2 Target Size) */
 @media (max-width: 768px) {
   .grail-btn,
@@ -2905,5 +3250,8 @@ html.light .grail-theme-toggle .grail-theme-icon-moon {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+  .grail-pixel-logo-spin {
+    animation: none !important;
   }
 }

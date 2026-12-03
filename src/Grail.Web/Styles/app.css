@@ -20,6 +20,8 @@
 
   --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-pixel-ui: 'Silkscreen', 'JetBrains Mono', monospace;
 }
 
 @layer utilities {
