@@ -160,4 +160,24 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
         Assert.Contains("id=\"sandbox-code-editor\"", html);
         Assert.Contains("id=\"sandbox-canvas\"", html);
     }
+
+    [Fact]
+    public async Task AppShell_IncludesCspSafeThemeScriptToggleAndA11yLandmarks()
+    {
+        using var client = factory.CreateClient();
+        var resp = await client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+
+        var csp = string.Join("; ", resp.Headers.GetValues("Content-Security-Policy"));
+        Assert.Contains("script-src 'self'", csp);
+        Assert.DoesNotContain("script-src 'self' 'unsafe-inline'", csp);
+
+        var html = await resp.Content.ReadAsStringAsync();
+        Assert.Contains("theme-init", html);
+        Assert.Contains("data-theme-toggle", html);
+        Assert.Contains("id=\"grail-live-region\"", html);
+        Assert.Contains("aria-live=\"polite\"", html);
+        Assert.Contains("class=\"grail-skip-link\"", html);
+        Assert.Contains("href=\"#grail-main\"", html);
+    }
 }
