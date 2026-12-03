@@ -2999,6 +2999,19 @@ body:has(#grail-search-modal.open) {
   }
 }
 
+/* Theme toggle button icons */
+.grail-theme-toggle .grail-theme-icon-moon {
+  display: none;
+}
+
+html.light .grail-theme-toggle .grail-theme-icon-sun {
+  display: none;
+}
+
+html.light .grail-theme-toggle .grail-theme-icon-moon {
+  display: inline-block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

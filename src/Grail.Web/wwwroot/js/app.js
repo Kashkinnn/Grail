@@ -142,6 +142,11 @@ function initGlobalListeners() {
             return;
         }
 
+        if (target.closest('[data-theme-toggle]')) {
+            toggleTheme();
+            return;
+        }
+
         if (target.closest('[data-search-open]')) {
             openSearchModal();
             return;
@@ -498,8 +503,50 @@ function handleResourceFilter(btn) {
     }
 }
 
+const THEME_STORAGE_KEY = 'grail-theme';
+
+function getCurrentTheme() {
+    return document.documentElement.classList.contains('light') ? 'light' : 'dark';
+}
+
+function applyTheme(theme) {
+    const isLight = theme === 'light';
+    document.documentElement.classList.toggle('light', isLight);
+    document.documentElement.classList.toggle('dark', !isLight);
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+        meta.setAttribute('content', isLight ? '#F7F6F2' : '#0B0D10');
+    }
+
+    try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, isLight ? 'light' : 'dark');
+    } catch {
+        // Ignore storage errors in private browsing
+    }
+
+    syncThemeToggle();
+}
+
+function toggleTheme() {
+    applyTheme(getCurrentTheme() === 'light' ? 'dark' : 'light');
+}
+
+function syncThemeToggle() {
+    const isLight = getCurrentTheme() === 'light';
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(isLight));
+        btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+        const label = btn.querySelector('[data-theme-label]');
+        if (label) {
+            label.textContent = isLight ? 'Dark' : 'Light';
+        }
+    });
+}
+
 function initPageModules() {
     initGlobalListeners();
+    syncThemeToggle();
     initSearchInput();
     closeNavPopup();
     document.getElementById('grail-sidebar')?.classList.remove('open');
