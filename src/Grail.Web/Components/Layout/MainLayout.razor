@@ -23,7 +23,7 @@
     <div class="grail-main-wrap">
         <header class="grail-topbar">
             <div class="grail-topbar-left">
-                <button type="button" class="grail-btn grail-mobile-toggle" data-sidebar-toggle aria-label="Toggle navigation menu" aria-controls="grail-sidebar">
+                <button type="button" class="grail-btn grail-mobile-toggle" data-sidebar-toggle aria-label="Toggle navigation menu" aria-controls="grail-sidebar" aria-expanded="false">
                     <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
                     <span class="grail-btn-label">Menu</span>
                 </button>
@@ -94,3 +94,6 @@
         </div>
     </div>
 </div>
+
+<!-- Screen-reader live status announcements -->
+<div id="grail-live-region" class="grail-sr-only" aria-live="polite" aria-atomic="true"></div>

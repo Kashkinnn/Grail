@@ -1,8 +1,63 @@
 import { mountDemo, unmountDemo, mountSandbox, unmountSandbox } from './demo-harness.js';
 
 let lastFocusBeforeModal = null;
+let lastFocusBeforeDrawer = null;
 let globalListenersAttached = false;
 let activeNavGroup = null;
+
+function announce(message) {
+    const region = document.getElementById('grail-live-region');
+    if (!region) return;
+    region.textContent = '';
+    requestAnimationFrame(() => {
+        region.textContent = message;
+    });
+}
+
+function setSidebarOpen(open, restoreFocus = false) {
+    const sb = document.getElementById('grail-sidebar');
+    if (!sb) return;
+
+    if (open && !sb.classList.contains('open')) {
+        lastFocusBeforeDrawer = document.activeElement;
+    }
+
+    sb.classList.toggle('open', open);
+    document.body.classList.toggle('grail-drawer-open', open);
+    document.querySelectorAll('button[data-sidebar-toggle]').forEach((btn) => {
+        btn.setAttribute('aria-expanded', String(open));
+    });
+
+    if (open) {
+        const firstFocusable = sb.querySelector('a[href], button:not([disabled])');
+        if (firstFocusable instanceof HTMLElement) {
+            firstFocusable.focus();
+        }
+    } else if (restoreFocus && lastFocusBeforeDrawer instanceof HTMLElement) {
+        lastFocusBeforeDrawer.focus();
+    }
+}
+
+function trapModalFocus(e) {
+    const modal = document.getElementById('grail-search-modal');
+    if (!modal || !modal.classList.contains('open') || e.key !== 'Tab') return;
+
+    const focusables = Array.from(
+        modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el instanceof HTMLElement && el.offsetParent !== null);
+
+    if (focusables.length === 0) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+    }
+}
 
 function openNavDropdown(group) {
     closeAllNavDropdowns(false);
@@ -37,6 +92,7 @@ function initGlobalListeners() {
     globalListenersAttached = true;
 
     document.addEventListener('keydown', (e) => {
+        trapModalFocus(e);
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
             closeAllNavDropdowns(false);
@@ -46,8 +102,7 @@ function initGlobalListeners() {
             closeAllNavDropdowns(true);
             const sb = document.getElementById('grail-sidebar');
             if (sb?.classList.contains('open')) {
-                sb.classList.remove('open');
-                document.body.classList.remove('grail-drawer-open');
+                setSidebarOpen(false, true);
             }
         }
     });
@@ -79,8 +134,8 @@ function initGlobalListeners() {
         if (target.closest('[data-sidebar-toggle]')) {
             const sb = document.getElementById('grail-sidebar');
             if (sb) {
-                const open = sb.classList.toggle('open');
-                document.body.classList.toggle('grail-drawer-open', open);
+                const opening = !sb.classList.contains('open');
+                setSidebarOpen(opening, !opening);
             }
             return;
         }
@@ -113,6 +168,7 @@ function initGlobalListeners() {
                 await navigator.clipboard.writeText(codeEl.textContent || '');
                 const orig = copyBtn.textContent;
                 copyBtn.textContent = '✓ Copied';
+                announce('Code copied to clipboard.');
                 setTimeout(() => { copyBtn.textContent = orig; }, 1400);
             }
             return;
@@ -478,7 +534,9 @@ function applyTheme(theme) {
 }
 
 function toggleTheme() {
-    applyTheme(getCurrentTheme() === 'light' ? 'dark' : 'light');
+    const next = getCurrentTheme() === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    announce(`Switched to ${next} theme.`);
 }
 
 function syncThemeToggle() {
@@ -498,8 +556,7 @@ function initPageModules() {
     syncThemeToggle();
     initSearchInput();
     closeAllNavDropdowns(false);
-    document.getElementById('grail-sidebar')?.classList.remove('open');
-    document.body.classList.remove('grail-drawer-open');
+    setSidebarOpen(false, false);
 
     const rootNode = document.querySelector('[data-tree-select].selected');
     if (rootNode instanceof HTMLElement) {

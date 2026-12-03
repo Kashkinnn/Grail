@@ -3020,6 +3020,16 @@ html.light .grail-theme-toggle .grail-theme-icon-moon {
   display: inline-block;
 }
 
+/* Comfortable touch targets on narrow mobile screens (WCAG 2.2 Target Size) */
+@media (max-width: 768px) {
+  .grail-btn,
+  .grail-chip,
+  .grail-nav-link,
+  .grail-search-trigger {
+    min-height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
