@@ -5,4 +5,7 @@
     <Project Path="src/Grail.Infrastructure/Grail.Infrastructure.csproj" />
     <Project Path="src/Grail.Web/Grail.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Grail.Tests/Grail.Tests.csproj" />
+  </Folder>
 </Solution>
