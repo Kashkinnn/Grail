@@ -1,0 +1,172 @@
+@page "/build/sandbox"
+@page "/sandbox"
+
+<PageTitle>THE GRAIL — User Code Sandbox</PageTitle>
+
+<Breadcrumbs Items="@([("Build", "/build/demos"), ("User Code Sandbox", null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <div class="grail-badges grail-badges-lead">
+            <span class="grail-badge grail-badge-gold">Live 60Hz Sandbox</span>
+            <span class="grail-badge">Top-Down · Platformer · 3D</span>
+            <span class="grail-badge">6 Languages</span>
+        </div>
+        <h1 class="grail-page-title">User Code Sandbox</h1>
+        <p class="grail-page-subtitle">
+            Choose your movement archetype (Top-Down, Platformer, or 3D), pick a language (C#, GDScript, C++, Lua, JavaScript, or Python), and write live gameplay logic against a 60Hz canvas runtime.
+        </p>
+    </div>
+    <div class="grail-header-actions">
+        <a href="/build/demos" class="grail-btn grail-btn-sm">Interactive Demos</a>
+        <a href="/build/mechanics" class="grail-btn grail-btn-sm">Mechanics Library</a>
+    </div>
+</div>
+
+<section id="grail-sandbox-host" class="grail-section" data-sandbox-host>
+    <div class="grail-sandbox-bar" aria-label="Sandbox configuration">
+        <div class="grail-sandbox-control-group">
+            <span class="grail-chip-group-label">1. Archetype:</span>
+            <div class="grail-chip-bar" role="group" aria-label="Select game mode">
+                <button type="button" class="grail-chip active" data-sandbox-mode="topdown" aria-pressed="true">Top-Down</button>
+                <button type="button" class="grail-chip" data-sandbox-mode="platformer" aria-pressed="false">Platformer</button>
+                <button type="button" class="grail-chip" data-sandbox-mode="3d" aria-pressed="false">3D Arena</button>
+            </div>
+        </div>
+
+        <div class="grail-sandbox-control-group">
+            <span class="grail-chip-group-label">2. Language:</span>
+            <div class="grail-chip-bar" role="group" aria-label="Select programming language">
+                <button type="button" class="grail-chip active" data-sandbox-lang="csharp" aria-pressed="true">C#</button>
+                <button type="button" class="grail-chip" data-sandbox-lang="gdscript" aria-pressed="false">GDScript</button>
+                <button type="button" class="grail-chip" data-sandbox-lang="cpp" aria-pressed="false">C++</button>
+                <button type="button" class="grail-chip" data-sandbox-lang="lua" aria-pressed="false">Lua</button>
+                <button type="button" class="grail-chip" data-sandbox-lang="javascript" aria-pressed="false">JavaScript</button>
+                <button type="button" class="grail-chip" data-sandbox-lang="python" aria-pressed="false">Python</button>
+            </div>
+        </div>
+
+        <div class="grail-sandbox-control-group">
+            <span class="grail-chip-group-label">3. Template Preset:</span>
+            <div class="grail-chip-bar" role="group" aria-label="Load starter preset">
+                <button type="button" class="grail-chip active" data-sandbox-preset="starter" aria-pressed="true">Basic Movement</button>
+                <button type="button" class="grail-chip" data-sandbox-preset="ability" aria-pressed="false">Dash / Double Jump</button>
+                <button type="button" class="grail-chip" data-sandbox-preset="arcade" aria-pressed="false">Snappy Acceleration</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grail-sandbox-workbench">
+        <!-- Left Pane: Editable User Code + Console -->
+        <div class="grail-sandbox-editor-pane">
+            <div class="grail-codeblock-header">
+                <div class="grail-codeblock-meta">
+                    <span id="sandbox-file-label" class="grail-codeblock-file">TopDownController.cs</span>
+                    <span id="sandbox-lang-badge" class="grail-badge grail-badge-gold">C#</span>
+                    <span id="sandbox-mode-badge" class="grail-badge">Top-Down</span>
+                </div>
+                <div class="grail-sandbox-editor-actions">
+                    <button type="button" id="sandbox-reset-btn" class="grail-btn grail-btn-sm">Reset Starter</button>
+                    <button type="button" id="sandbox-run-btn" class="grail-btn grail-btn-pill grail-btn-sm">Run Code (Ctrl+Enter)</button>
+                </div>
+            </div>
+
+            <div class="grail-sandbox-editor-wrap">
+                <div id="sandbox-line-gutter" class="grail-sandbox-gutter" aria-hidden="true">1</div>
+                <textarea id="sandbox-code-editor"
+                          class="grail-sandbox-textarea"
+                          spellcheck="false"
+                          aria-label="Sandbox game loop code editor">// C# Top-Down Starter (60Hz Update)
+float speed = 260.0f;
+float moveX = 0.0f;
+float moveY = 0.0f;
+
+if (Input.IsDown("d") || Input.IsDown("arrowright")) moveX += 1.0f;
+if (Input.IsDown("a") || Input.IsDown("arrowleft")) moveX -= 1.0f;
+if (Input.IsDown("s") || Input.IsDown("arrowdown")) moveY += 1.0f;
+if (Input.IsDown("w") || Input.IsDown("arrowup")) moveY -= 1.0f;
+
+if (moveX != 0.0f &amp;&amp; moveY != 0.0f) {
+    moveX *= 0.7071f;
+    moveY *= 0.7071f;
+}
+
+player.vx = moveX * speed;
+player.vy = moveY * speed;
+
+if (Input.JustPressed("space")) {
+    player.vx *= 2.4f;
+    player.vy *= 2.4f;
+    player.dashing = true;
+}</textarea>
+            </div>
+
+            <div class="grail-sandbox-api-strip">
+                <span class="grail-sandbox-api-label">Runtime API:</span>
+                <code>player.x/y/z</code>
+                <code>player.vx/vy/vz</code>
+                <code>player.grounded</code>
+                <code>player.jumps</code>
+                <code>world.gravity</code>
+                <code>input.isDown("w"/"a"/"s"/"d"/"space"/"shift")</code>
+                <code>input.justPressed("space")</code>
+                <code>log(msg)</code>
+            </div>
+
+            <div id="sandbox-console" class="grail-sandbox-console" role="status" aria-live="polite">
+                Ready: Press Run Code (or Ctrl+Enter) after editing to update the 60Hz simulation.
+            </div>
+        </div>
+
+        <!-- Right Pane: Live 60Hz Canvas Stage -->
+        <div class="grail-canvas-wrap grail-sandbox-stage-pane">
+            <div class="grail-stage-bar">
+                <div class="grail-stage-state">
+                    <span>State:</span>
+                    <span id="sandbox-state-readout" class="grail-badge grail-badge-success">READY</span>
+                    <span id="sandbox-telemetry-readout"></span>
+                </div>
+                <button type="button" id="sandbox-restart-btn" class="grail-btn grail-btn-sm">Reset Stage</button>
+            </div>
+
+            <canvas id="sandbox-canvas" aria-label="Interactive user code sandbox stage"></canvas>
+
+            <div class="grail-touch-controls" aria-label="On-screen sandbox controls">
+                <button type="button" class="grail-btn grail-btn-sm" data-sandbox-vkey="a">◀ Left (A)</button>
+                <button type="button" class="grail-btn grail-btn-sm" data-sandbox-vkey="d">Right (D) ▶</button>
+                <button type="button" class="grail-btn grail-btn-sm" data-sandbox-vkey="w">▲ Forward / Up (W)</button>
+                <button type="button" class="grail-btn grail-btn-sm" data-sandbox-vkey="s">Back / Down (S) ▼</button>
+                <button type="button" class="grail-btn grail-btn-sm grail-btn-primary" data-sandbox-vkey=" ">Jump / Dash (Space)</button>
+                <button type="button" class="grail-btn grail-btn-sm" data-sandbox-vkey="shift">Sprint (Shift)</button>
+                <button type="button" class="grail-btn grail-btn-sm" data-sandbox-vkey="q">Yaw ↺ (Q)</button>
+                <button type="button" class="grail-btn grail-btn-sm" data-sandbox-vkey="e">Yaw ↻ (E)</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="grail-section">
+    <div class="grail-section-header">
+        <div>
+            <div class="grail-section-num">How the sandbox works</div>
+            <h2 class="grail-section-title">Language-to-Stage Execution Model</h2>
+        </div>
+    </div>
+    <div class="grail-grid-3">
+        <div class="grail-cell">
+            <div class="grail-cell-label">Step 01 · Pick Archetype</div>
+            <h3 class="grail-card-title">Top-Down, Platformer, or 3D</h3>
+            <p class="grail-card-desc">Switch seamlessly between an overhead 2D collision arena, a side-scrolling ledge stage with gravity and coyote time, or a perspective-projected 3D world with X/Y/Z axes and orbit yaw.</p>
+        </div>
+        <div class="grail-cell">
+            <div class="grail-cell-label">Step 02 · Pick Syntax</div>
+            <h3 class="grail-card-title">C#, GDScript, C++, Lua, JS, Python</h3>
+            <p class="grail-card-desc">Write idiomatic per-frame update statements in your preferred language. Types, indentation blocks, Lua <code>end</code> blocks, and engine input helpers map cleanly onto the 60Hz simulation loop.</p>
+        </div>
+        <div class="grail-cell">
+            <div class="grail-cell-label">Step 03 · Iterate Fast</div>
+            <h3 class="grail-card-title">Live Telemetry &amp; Console</h3>
+            <p class="grail-card-desc">Hit <code>Ctrl+Enter</code> or click <strong>Run Code</strong> to hot-swap your movement rules without reloading the page. Collect target cores, inspect velocity vectors, and trace <code>log()</code> messages in real time.</p>
+        </div>
+    </div>
+</section>

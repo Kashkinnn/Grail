@@ -1,0 +1,186 @@
+@page "/build/demos/{Slug}"
+@using System.Text.Json
+@inject IDemonstrationRepository DemoRepo
+@inject IPersonalizationRepository Personalization
+@inject IResourceCatalogService ResourceCatalog
+
+<PageTitle>THE GRAIL — @(_demo?.Title ?? "Demo Not Found")</PageTitle>
+
+@if (_demo is null)
+{
+    <StatePanel IsError="true" Title="Demo Not Found" Message="@($"No demonstration found for '{Slug}'.")">
+        <a href="/build/demos" class="grail-btn">Back to Demonstrations</a>
+    </StatePanel>
+}
+else
+{
+    <Breadcrumbs Items="@([("Demonstrations", "/build/demos"), (_demo.Title, null)])" />
+
+    <div class="grail-page-header">
+        <div>
+            <div class="grail-badges grail-badges-lead">
+                <span class="grail-badge grail-badge-gold">@_demo.Category</span>
+                <span class="grail-badge">@_demo.Difficulty</span>
+                <span class="grail-badge">HTML5 Canvas · 60Hz Step</span>
+            </div>
+            <h1 class="grail-page-title">@_demo.Title</h1>
+            <p class="grail-page-subtitle">@_demo.Summary</p>
+        </div>
+        <div class="grail-header-actions">
+            @if (!string.IsNullOrWhiteSpace(_demo.RelatedMechanicSlug))
+            {
+                <a href="@($"/build/mechanics/{_demo.RelatedMechanicSlug}")" class="grail-btn grail-btn-sm">View Engine Implementation</a>
+            }
+            <BookmarkButton EntityKind="EntityKind.Demonstration"
+                            Slug="@_demo.Slug"
+                            Title="@_demo.Title"
+                            Subtitle="@_demo.Summary"
+                            Url="@($"/build/demos/{_demo.Slug}")" />
+        </div>
+    </div>
+
+    <section class="grail-section">
+        <div id="grail-demo-host" class="grail-demo-layout" data-demo-slug="@_demo.Slug">
+            <div class="grail-canvas-wrap">
+                <div class="grail-stage-bar">
+                    <div class="grail-stage-state">
+                        <span>State:</span>
+                        <span id="demo-state-readout" class="grail-badge grail-badge-success">Idle</span>
+                        <span id="demo-telemetry-readout"></span>
+                    </div>
+                    <button type="button" id="demo-restart-btn" class="grail-btn grail-btn-pill grail-btn-sm">Restart Simulation</button>
+                </div>
+
+                <canvas aria-label="@_demo.Title interactive simulation stage"></canvas>
+
+                <div class="grail-touch-controls" aria-label="On-screen simulation controls">
+                    <button type="button" class="grail-btn grail-btn-sm" data-vkey="a">◀ Left</button>
+                    <button type="button" class="grail-btn grail-btn-sm" data-vkey="d">Right ▶</button>
+                    <button type="button" class="grail-btn grail-btn-sm" data-vkey="w">▲ Up</button>
+                    <button type="button" class="grail-btn grail-btn-sm" data-vkey="s">Down ▼</button>
+                    <button type="button" class="grail-btn grail-btn-sm grail-btn-primary" data-vkey=" ">Jump / Action</button>
+                </div>
+            </div>
+
+            <div class="grail-demo-side">
+                <section class="grail-panel">
+                    <div class="grail-section-num">Real-time tuning</div>
+                    <h2 class="grail-card-title">Simulation Parameters</h2>
+                    <div class="grail-stack-lg">
+                        @foreach (var p in _parameters)
+                        {
+                            <label class="grail-param">
+                                <span class="grail-param-head">
+                                    <span>@p.Label</span>
+                                    <span class="grail-param-value">
+                                        <span data-param-val="@p.Key">@p.DefaultValue</span> @p.Unit
+                                    </span>
+                                </span>
+                                <input type="range"
+                                       data-demo-param="@p.Key"
+                                       min="@p.Min"
+                                       max="@p.Max"
+                                       step="@p.Step"
+                                       value="@p.DefaultValue" />
+                            </label>
+                        }
+                    </div>
+                </section>
+
+                <section class="grail-panel">
+                    <div class="grail-section-num">Input bindings</div>
+                    <h2 class="grail-card-title">Controls</h2>
+                    <div class="grail-table-wrap" tabindex="0" role="region" aria-label="Control bindings">
+                        <table class="grail-table">
+                            <thead>
+                                <tr><th scope="col">Input</th><th scope="col">Action</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var c in _controls)
+                                {
+                                    <tr>
+                                        <td><span class="grail-kbd">@c.Keys</span></td>
+                                        <td>@c.Action</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <div class="grail-callout grail-callout-warn grail-callout-flush">
+                    <strong class="grail-callout-title">Simulation vs. Engine Runtime</strong>
+                    <p>@_demo.EngineCaveat</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (_resources.Count > 0)
+    {
+        <section class="grail-section" data-res-section>
+            <div class="grail-section-header">
+                <div>
+                    <div class="grail-section-num">Verified references · <span data-res-count>@_resources.Count</span> items</div>
+                    <h2 class="grail-section-title">Further Reading on Physics &amp; Feel</h2>
+                </div>
+            </div>
+
+            <div class="grail-chip-bar" role="group" aria-label="Filter resources">
+                <span class="grail-chip-group-label">Type:</span>
+                <button type="button" class="grail-chip active" data-res-filter data-filter-group="type" data-filter-value="all" aria-pressed="true">All</button>
+                @foreach (var t in _resources.Select(r => r.Type).Distinct().Order())
+                {
+                    <button type="button" class="grail-chip" data-res-filter data-filter-group="type" data-filter-value="@t" aria-pressed="false">@t</button>
+                }
+            </div>
+
+            <div class="grail-framer-grid">
+                @foreach (var res in _resources)
+                {
+                    <div class="grail-cell grail-cell-interactive"
+                         data-res-item
+                         data-res-type="@res.Type"
+                         data-res-level="@res.Level"
+                         data-res-cost="@(res.IsFree ? "free" : "paid")">
+                        <div class="grail-cell-label">@res.Type · @res.Level · @(res.IsFree ? "Free" : "Paid")</div>
+                        <h3 class="grail-card-title">@res.Title</h3>
+                        <p class="grail-card-desc">@res.Description</p>
+                        <div class="grail-res-meta-row">
+                            <span>@res.Source · Verified @res.LastVerified</span>
+                        </div>
+                        <div class="grail-res-meta-row">
+                            <a href="@res.Url" target="_blank" rel="noopener noreferrer" class="grail-ext-link">Open guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                            <BookmarkButton EntityKind="EntityKind.Resource" Slug="@res.Slug" Title="@res.Title" Subtitle="@($"{res.Source} · {res.Type}")" Url="@res.Url" />
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="grail-state-panel grail-res-hidden" data-res-empty>
+                <h3 class="grail-state-title">No Matching Resources</h3>
+                <p class="grail-state-message">Try resetting the filter chip back to All.</p>
+            </div>
+        </section>
+    }
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private Demonstration? _demo;
+    private IReadOnlyList<DemoControlDto> _controls = [];
+    private IReadOnlyList<DemoParameterDto> _parameters = [];
+    private IReadOnlyList<CuratedResourceDto> _resources = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _demo = await DemoRepo.GetBySlugAsync(Slug);
+        if (_demo is not null)
+        {
+            _controls = JsonSerializer.Deserialize<List<DemoControlDto>>(_demo.ControlsJson) ?? [];
+            _parameters = JsonSerializer.Deserialize<List<DemoParameterDto>>(_demo.ParametersJson) ?? [];
+            _resources = ResourceCatalog.GetResourcesForArea("demos");
+            await Personalization.RecordViewAsync(EntityKind.Demonstration, _demo.Slug, _demo.Title, $"/build/demos/{_demo.Slug}");
+        }
+    }
+}

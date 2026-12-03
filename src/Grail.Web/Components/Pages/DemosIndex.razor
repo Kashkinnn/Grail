@@ -1,0 +1,174 @@
+@page "/build/demos"
+@inject IDemonstrationRepository DemoRepo
+@inject IResourceCatalogService ResourceCatalog
+
+<PageTitle>THE GRAIL — Interactive Demonstrations</PageTitle>
+
+<Breadcrumbs Items="@([("Demonstrations", null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <div class="grail-section-num">Build · Simulation workbench</div>
+        <h1 class="grail-page-title">Interactive Demonstrations</h1>
+        <p class="grail-page-subtitle">
+            Playable 60Hz browser simulations for tuning platformer feel, normalized top-down movement, finite state machines, collision sweeps, and camera damping.
+        </p>
+    </div>
+    <div class="grail-header-actions">
+        <a href="/build/sandbox" class="grail-btn grail-btn-pill">Open User Code Sandbox</a>
+    </div>
+</div>
+
+<section class="grail-section">
+    <div class="grail-framer-grid">
+        @foreach (var d in _demos)
+        {
+            <a href="@($"/build/demos/{d.Slug}")" class="grail-card">
+                <span class="grail-icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </span>
+                <div class="grail-cell-label">@d.Category · @d.Difficulty · 60Hz</div>
+                <h2 class="grail-card-title">@d.Title</h2>
+                <p class="grail-card-desc">@d.Summary</p>
+                <span class="grail-cell-action">Launch sandbox <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            </a>
+        }
+    </div>
+</section>
+
+@if (_enrichment is not null)
+{
+    <section class="grail-section">
+        <div class="grail-section-header">
+            <div>
+                <div class="grail-section-num">Simulation methodology</div>
+                <h2 class="grail-section-title">Parameter Tuning Guide &amp; Learning Path</h2>
+            </div>
+        </div>
+        <div class="grail-grid-3">
+            @foreach (var stage in _enrichment.LearningPath)
+            {
+                <div class="grail-cell">
+                    <div class="grail-cell-label">@stage.Level</div>
+                    <h3 class="grail-card-title">@stage.Title</h3>
+                    <p class="grail-card-desc">@stage.Summary</p>
+                    <ul class="grail-step-list">
+                        @foreach (var s in stage.Steps)
+                        {
+                            <li>@s</li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="grail-section">
+        <div class="grail-grid-2">
+            <div class="grail-panel">
+                <h3 class="grail-card-title">Simulation Checklist</h3>
+                <ul class="grail-step-list">
+                    @foreach (var c in _enrichment.QuickStartChecklist)
+                    {
+                        <li>@c</li>
+                    }
+                </ul>
+            </div>
+            <div class="grail-panel">
+                <h3 class="grail-card-title grail-card-title-warn">Porting Pitfalls</h3>
+                <ul class="grail-step-list">
+                    @foreach (var m in _enrichment.CommonMistakes)
+                    {
+                        <li>@m</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    @if (_enrichment.ExtraCodeExamples.Count > 0)
+    {
+        <section class="grail-section">
+            <div class="grail-section-header">
+                <div>
+                    <div class="grail-section-num">Canvas performance</div>
+                    <h2 class="grail-section-title">HiDPI &amp; Batching Example</h2>
+                </div>
+            </div>
+            @foreach (var ex in _enrichment.ExtraCodeExamples)
+            {
+                <CodeBlock Code="@ex.Code" FileName="@ex.FileName" Engine="@ex.Engine" Language="@ex.Language" EngineVersion="@ex.EngineVersion" SetupNotes="@ex.SetupNotes" />
+            }
+        </section>
+    }
+}
+
+<section class="grail-section" data-res-section>
+    <div class="grail-section-header">
+        <div>
+            <div class="grail-section-num">Verified references · <span data-res-count>@_resources.Count</span> items</div>
+            <h2 class="grail-section-title">Simulation &amp; Physics Sandbox Resources</h2>
+        </div>
+    </div>
+
+    <div class="grail-chip-bar" role="group" aria-label="Filter resources">
+        <span class="grail-chip-group-label">Type:</span>
+        <button type="button" class="grail-chip active" data-res-filter data-filter-group="type" data-filter-value="all" aria-pressed="true">All</button>
+        @foreach (var t in _resources.Select(r => r.Type).Distinct().Order())
+        {
+            <button type="button" class="grail-chip" data-res-filter data-filter-group="type" data-filter-value="@t" aria-pressed="false">@t</button>
+        }
+        <span class="grail-chip-group-label">Level:</span>
+        <button type="button" class="grail-chip active" data-res-filter data-filter-group="level" data-filter-value="all" aria-pressed="true">All</button>
+        @foreach (var lv in new[] { "Beginner", "Intermediate", "Advanced" })
+        {
+            <button type="button" class="grail-chip" data-res-filter data-filter-group="level" data-filter-value="@lv" aria-pressed="false">@lv</button>
+        }
+        <span class="grail-chip-group-label">Cost:</span>
+        <button type="button" class="grail-chip active" data-res-filter data-filter-group="cost" data-filter-value="all" aria-pressed="true">All</button>
+        <button type="button" class="grail-chip" data-res-filter data-filter-group="cost" data-filter-value="free" aria-pressed="false">Free</button>
+        <button type="button" class="grail-chip" data-res-filter data-filter-group="cost" data-filter-value="paid" aria-pressed="false">Paid</button>
+    </div>
+
+    <div class="grail-framer-grid">
+        @foreach (var res in _resources)
+        {
+            <div class="grail-cell grail-cell-interactive"
+                 data-res-item
+                 data-res-type="@res.Type"
+                 data-res-level="@res.Level"
+                 data-res-cost="@(res.IsFree ? "free" : "paid")">
+                <span class="grail-icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </span>
+                <div class="grail-cell-label">@res.Type · @res.Level · @(res.IsFree ? "Free" : "Paid")</div>
+                <h3 class="grail-card-title">@res.Title</h3>
+                <p class="grail-card-desc">@res.Description</p>
+                <div class="grail-res-meta-row">
+                    <span>@res.Source · Verified @res.LastVerified</span>
+                </div>
+                <div class="grail-res-meta-row">
+                    <a href="@res.Url" target="_blank" rel="noopener noreferrer" class="grail-ext-link">Open guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                    <BookmarkButton EntityKind="EntityKind.Resource" Slug="@res.Slug" Title="@res.Title" Subtitle="@($"{res.Source} · {res.Type}")" Url="@res.Url" />
+                </div>
+            </div>
+        }
+    </div>
+    <div class="grail-state-panel grail-res-hidden" data-res-empty>
+        <h3 class="grail-state-title">No Matching Resources</h3>
+        <p class="grail-state-message">Try resetting one of the filter chips above.</p>
+    </div>
+</section>
+
+@code {
+    private IReadOnlyList<Demonstration> _demos = [];
+    private IReadOnlyList<CuratedResourceDto> _resources = [];
+    private AreaEnrichmentDto? _enrichment;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _demos = await DemoRepo.GetAllAsync();
+        _resources = ResourceCatalog.GetResourcesForArea("demos");
+        _enrichment = ResourceCatalog.GetAreaEnrichment("demos");
+    }
+}
