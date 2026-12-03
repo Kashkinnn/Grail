@@ -195,14 +195,28 @@ function initGlobalListeners() {
         }
 
         const copyBtn = target.closest('[data-copy-code]');
-        if (copyBtn) {
+        if (copyBtn instanceof HTMLElement) {
             const codeEl = copyBtn.closest('.grail-codeblock')?.querySelector('pre code');
             if (codeEl) {
-                await navigator.clipboard.writeText(codeEl.textContent || '');
-                const orig = copyBtn.textContent;
-                copyBtn.textContent = '✓ Copied';
-                announce('Code copied to clipboard.');
-                setTimeout(() => { copyBtn.textContent = orig; }, 1400);
+                if (!copyBtn.dataset.origLabel) {
+                    copyBtn.dataset.origLabel = copyBtn.textContent || 'Copy Code';
+                }
+                if (copyBtn.dataset.copyTimer) {
+                    clearTimeout(Number(copyBtn.dataset.copyTimer));
+                }
+                try {
+                    await navigator.clipboard.writeText(codeEl.textContent || '');
+                    copyBtn.textContent = '✓ Copied';
+                    announce('Code copied to clipboard.');
+                } catch {
+                    copyBtn.textContent = 'Copy failed';
+                    announce('Unable to copy code to clipboard.');
+                }
+                const timerId = setTimeout(() => {
+                    copyBtn.textContent = copyBtn.dataset.origLabel || 'Copy Code';
+                    delete copyBtn.dataset.copyTimer;
+                }, 1400);
+                copyBtn.dataset.copyTimer = String(timerId);
             }
             return;
         }
@@ -387,19 +401,23 @@ async function handleBookmarkToggle(btn) {
         url: btn.dataset.url
     };
 
-    const resp = await fetch('/api/bookmarks/toggle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    });
+    try {
+        const resp = await fetch('/api/bookmarks/toggle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
 
-    if (resp.ok) {
-        const data = await resp.json();
-        const active = Boolean(data.bookmarked);
-        btn.textContent = active ? '★ Bookmarked' : '☆ Bookmark';
-        btn.setAttribute('aria-pressed', String(active));
-        btn.classList.toggle('grail-btn-primary', active);
-        announce(active ? 'Added to bookmarks.' : 'Removed from bookmarks.');
+        if (resp.ok) {
+            const data = await resp.json();
+            const active = Boolean(data.bookmarked);
+            btn.textContent = active ? '★ Bookmarked' : '☆ Bookmark';
+            btn.setAttribute('aria-pressed', String(active));
+            btn.classList.toggle('grail-btn-primary', active);
+            announce(active ? 'Added to bookmarks.' : 'Removed from bookmarks.');
+        }
+    } catch {
+        announce('Unable to update bookmark right now.');
     }
 }
 

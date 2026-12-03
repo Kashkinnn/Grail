@@ -136,8 +136,17 @@ public sealed class PersonalizationRepository(GrailDbContext db) : IPersonalizat
 
         bookmark.CreatedUtc = DateTime.UtcNow;
         db.Bookmarks.Add(bookmark);
-        await db.SaveChangesAsync(ct);
-        return true;
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            db.Entry(bookmark).State = EntityState.Detached;
+            return await db.Bookmarks.AsNoTracking().AnyAsync(
+                x => x.EntityKind == bookmark.EntityKind && x.Slug == bookmark.Slug, ct);
+        }
     }
 
     public async Task RemoveBookmarkAsync(int id, CancellationToken ct = default)
@@ -179,7 +188,23 @@ public sealed class PersonalizationRepository(GrailDbContext db) : IPersonalizat
             });
         }
 
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            db.ChangeTracker.Clear();
+            var concurrent = await db.RecentlyViewed.FirstOrDefaultAsync(
+                x => x.EntityKind == kind && x.Slug == slug, ct);
+            if (concurrent is not null)
+            {
+                concurrent.Title = title;
+                concurrent.Url = url;
+                concurrent.ViewedUtc = DateTime.UtcNow;
+                await db.SaveChangesAsync(ct);
+            }
+        }
 
         var stale = await db.RecentlyViewed
             .OrderByDescending(x => x.ViewedUtc)

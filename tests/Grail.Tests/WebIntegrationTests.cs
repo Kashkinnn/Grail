@@ -134,6 +134,43 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
         Assert.False(removeBody["bookmarked"]);
     }
 
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("data:text/html,<script>alert(1)</script>")]
+    [InlineData("//evil.example/phish")]
+    public async Task BookmarkToggle_RejectsUnsafeUrlSchemes(string unsafeUrl)
+    {
+        using var client = factory.CreateClient();
+        var payload = new
+        {
+            entityKind = "Resource",
+            slug = "res-unsafe-test",
+            title = "Unsafe Link",
+            subtitle = "Test",
+            url = unsafeUrl
+        };
+
+        var resp = await client.PostAsJsonAsync("/api/bookmarks/toggle", payload);
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+    }
+
+    [Fact]
+    public async Task BookmarkToggle_RejectsOversizedPayload()
+    {
+        using var client = factory.CreateClient();
+        var payload = new
+        {
+            entityKind = "Resource",
+            slug = "res-oversized-test",
+            title = new string('A', 250),
+            subtitle = "Test",
+            url = "https://example.com/"
+        };
+
+        var resp = await client.PostAsJsonAsync("/api/bookmarks/toggle", payload);
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+    }
+
     [Fact]
     public async Task SandboxAndHeaderNavigation_RenderModesLanguagesAndAccessibleDropdowns()
     {
@@ -171,8 +208,11 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
 
         var csp = string.Join("; ", resp.Headers.GetValues("Content-Security-Policy"));
-        Assert.Contains("script-src 'self'", csp);
-        Assert.DoesNotContain("script-src 'self' 'unsafe-inline'", csp);
+        var scriptSrc = csp.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .FirstOrDefault(d => d.StartsWith("script-src ", StringComparison.OrdinalIgnoreCase));
+        Assert.NotNull(scriptSrc);
+        Assert.Contains("'self'", scriptSrc);
+        Assert.DoesNotContain("'unsafe-inline'", scriptSrc);
 
         var html = await resp.Content.ReadAsStringAsync();
         Assert.Contains("tailwind", html);

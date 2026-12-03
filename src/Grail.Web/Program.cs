@@ -33,6 +33,15 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
+    options.AddPolicy("bookmarks-write", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 60,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
 });
 
 var app = builder.Build();
@@ -128,20 +137,41 @@ app.MapPost("/api/bookmarks/toggle", async (
     IPersonalizationRepository repo,
     CancellationToken ct) =>
 {
-    if (!Enum.IsDefined(req.EntityKind) || string.IsNullOrWhiteSpace(req.Slug) || string.IsNullOrWhiteSpace(req.Title) || string.IsNullOrWhiteSpace(req.Url))
+    var slug = req.Slug?.Trim() ?? "";
+    var title = req.Title?.Trim() ?? "";
+    var subtitle = req.Subtitle?.Trim() ?? "";
+    var url = req.Url?.Trim() ?? "";
+
+    if (!Enum.IsDefined(req.EntityKind) || string.IsNullOrWhiteSpace(slug) || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(url))
         return Results.BadRequest(new { error = "Invalid bookmark payload." });
+
+    if (slug.Length > 120 || title.Length > 200 || subtitle.Length > 300 || url.Length > 500)
+        return Results.BadRequest(new { error = "Bookmark field exceeds maximum allowed length." });
+
+    if (!IsSafeBookmarkUrl(url))
+        return Results.BadRequest(new { error = "Bookmark URL must be a relative path or an http/https URL." });
 
     var bookmarked = await repo.ToggleBookmarkAsync(new Bookmark
     {
         EntityKind = req.EntityKind,
-        Slug = req.Slug.Trim(),
-        Title = req.Title.Trim(),
-        Subtitle = req.Subtitle?.Trim() ?? "",
-        Url = req.Url.Trim()
+        Slug = slug,
+        Title = title,
+        Subtitle = subtitle,
+        Url = url
     }, ct);
 
     return Results.Ok(new { bookmarked });
-});
+}).RequireRateLimiting("bookmarks-write");
+
+static bool IsSafeBookmarkUrl(string url)
+{
+    if (url.StartsWith('/') && !url.StartsWith("//"))
+        return true;
+
+    return Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+           (uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ||
+            uri.Scheme.Equals("http", StringComparison.OrdinalIgnoreCase));
+}
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
