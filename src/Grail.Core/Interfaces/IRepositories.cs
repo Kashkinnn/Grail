@@ -78,7 +78,6 @@ public sealed record SearchResultItem(
 public interface ISearchService
 {
     Task<IReadOnlyList<SearchResultItem>> SearchAsync(SearchQuery query, CancellationToken ct = default);
-    Task<IReadOnlyList<string>> GetSuggestionsAsync(string prefix, CancellationToken ct = default);
 }
 
 public sealed record ForgeArchiveResult(

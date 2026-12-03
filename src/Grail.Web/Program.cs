@@ -110,12 +110,6 @@ app.MapGet("/api/search", async (
     return Results.Ok(results);
 });
 
-app.MapGet("/api/search/suggestions", async (string? q, ISearchService search, CancellationToken ct) =>
-{
-    var suggestions = await search.GetSuggestionsAsync(q ?? "", ct);
-    return Results.Ok(suggestions);
-});
-
 app.MapGet("/api/forge/download", async (
     string? template,
     string? projectName,

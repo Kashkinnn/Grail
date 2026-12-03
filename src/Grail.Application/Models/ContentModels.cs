@@ -42,16 +42,6 @@ public sealed record DemoParameterDto(
     double DefaultValue,
     string Unit);
 
-public sealed record DashboardSummaryDto(
-    int LanguageCount,
-    int EngineCount,
-    int MechanicCount,
-    int BlueprintCount,
-    int DemoCount,
-    int TemplateCount,
-    int SnippetCount,
-    int BookmarkCount);
-
 public sealed record CuratedResourceDto(
     string Slug,
     string AreaKey,

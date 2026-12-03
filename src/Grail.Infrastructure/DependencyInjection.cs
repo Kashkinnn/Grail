@@ -37,7 +37,6 @@ public static class DependencyInjection
         services.AddScoped<ISearchService>(sp => sp.GetRequiredService<SqliteFtsSearchService>());
         services.AddScoped<IForgeService, ForgeService>();
         services.AddSingleton<IMarkdownService, MarkdownService>();
-        services.AddScoped<DashboardService>();
 
         return services;
     }

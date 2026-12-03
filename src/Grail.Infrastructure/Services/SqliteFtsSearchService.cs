@@ -232,16 +232,6 @@ public sealed class SqliteFtsSearchService(GrailDbContext db, IResourceCatalogSe
         return results;
     }
 
-    public async Task<IReadOnlyList<string>> GetSuggestionsAsync(string prefix, CancellationToken ct = default)
-    {
-        var sanitized = FtsQuerySanitizer.SanitizeForMatch(prefix);
-        if (string.IsNullOrEmpty(sanitized))
-            return [];
-
-        var results = await SearchAsync(new SearchQuery(prefix, Limit: 6), ct);
-        return results.Select(r => r.Title).Distinct().ToList();
-    }
-
     private static string? NullIfEmpty(string s) => string.IsNullOrWhiteSpace(s) ? null : s;
 
     private static async Task ExecAsync(System.Data.Common.DbConnection conn, System.Data.Common.DbTransaction tx, string sql, CancellationToken ct)
