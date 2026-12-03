@@ -1,13 +1,13 @@
 /* ==========================================================================
-   THE GRAIL — Framer-Inspired Monochrome Design System
-   Dark by default (html.dark), variable-driven with html.light overrides.
+   THE GRAIL — Charcoal & Warm Gold Technical Encyclopedia Design System
+   Dark by default (html.dark), variable-driven with WCAG AA html.light theme.
 
    Contents
-     1. Tokens (Dark default + Light theme overrides)
+     1. Tokens (Dark Charcoal & Gold default + Warm Paper Light overrides)
      2. Base
-     3. Shell (Job A: sticky sidebar, scroll-locked mobile drawer, topbar)
+     3. Shell (sticky topbar, accessible dropdowns, scroll-locked mobile drawer)
      4. Page structure (breadcrumbs, display headers, sections, rail)
-     5. Surfaces & Framer Bordered Cell Grid
+     5. Surfaces & Bordered Cell Grid
      6. Controls (buttons, pills, filter chips, badges, tabs, fields)
      7. Code (code block, syntax tokens, prose)
      8. Blueprint tree & inspector
@@ -25,85 +25,85 @@
 html.dark {
   color-scheme: dark;
 
-  /* Framer-inspired pure-black surface scale */
-  --bg-primary: #000000;
-  --bg-secondary: #0a0a0a;
-  --bg-surface: #0d0d0d;
-  --bg-elevated: #111111;
-  --bg-raised: #171717;
-  --bg-code: #070707;
-  --bg-cell-hover: #0a0a0a;
+  /* Charcoal surface scale (per grail-ui-design) */
+  --bg-primary: #0b0d10;
+  --bg-secondary: #111419;
+  --bg-surface: #181d24;
+  --bg-elevated: #1e242d;
+  --bg-raised: #242b35;
+  --bg-code: #0e1116;
+  --bg-cell-hover: #141920;
 
-  /* Hairline monochrome borders */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-default: rgba(255, 255, 255, 0.10);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --border-control: rgba(255, 255, 255, 0.24);
+  /* Clear, calm technical borders */
+  --border-subtle: #21262e;
+  --border-default: #292f38;
+  --border-strong: #39424f;
+  --border-control: #4a5565;
 
-  /* Text hierarchy (WCAG AA compliant on #000000 -> #111111) */
-  --text-primary: #ffffff;
-  --text-secondary: #a1a1a1;
-  --text-muted: #808080;
-  --text-faint: #666666;
-  --nav-text: #999999;
-  --nav-active-bg: rgba(255, 255, 255, 0.06);
-  --nav-hover-bg: rgba(255, 255, 255, 0.035);
+  /* Text hierarchy (WCAG AA >= 4.8:1 across #0B0D10 -> #181D24) */
+  --text-primary: #f0f0ec;
+  --text-secondary: #b4bac3;
+  --text-muted: #8e96a3;
+  --text-faint: #8e96a3;
+  --nav-text: #b4bac3;
+  --nav-active-bg: rgba(197, 164, 93, 0.12);
+  --nav-hover-bg: rgba(240, 240, 236, 0.05);
 
-  /* Single accent (Framer Blue) + high-contrast white pill CTA */
-  --accent: #0099ff;
-  --accent-hover: #33adff;
-  --accent-subtle: rgba(0, 153, 255, 0.12);
-  --accent-border: rgba(0, 153, 255, 0.40);
-  --on-accent: #000000;
-  --focus-ring: #0099ff;
+  /* Restrained warm gold accent + high-contrast primary CTA */
+  --accent: #c5a45d;
+  --accent-hover: #d6b977;
+  --accent-subtle: rgba(197, 164, 93, 0.14);
+  --accent-border: rgba(197, 164, 93, 0.44);
+  --on-accent: #0b0d10;
+  --focus-ring: #e2c684;
 
-  --pill-bg: #ffffff;
-  --pill-text: #000000;
-  --pill-hover-bg: #e6e6e6;
+  --pill-bg: #c5a45d;
+  --pill-text: #0b0d10;
+  --pill-hover-bg: #d6b977;
 
   /* Muted semantic status (status indicators only) */
-  --status-success: #52b788;
-  --status-success-bg: rgba(82, 183, 136, 0.10);
-  --status-success-border: rgba(82, 183, 136, 0.30);
-  --status-warning: #d4a756;
-  --status-warning-bg: rgba(212, 167, 86, 0.10);
-  --status-warning-border: rgba(212, 167, 86, 0.30);
-  --status-danger: #e56b6f;
-  --status-danger-bg: rgba(229, 107, 111, 0.10);
-  --status-danger-border: rgba(229, 107, 111, 0.32);
-  --status-info: #0099ff;
+  --status-success: #5cc48f;
+  --status-success-bg: rgba(92, 196, 143, 0.12);
+  --status-success-border: rgba(92, 196, 143, 0.34);
+  --status-warning: #dfb35e;
+  --status-warning-bg: rgba(223, 179, 94, 0.12);
+  --status-warning-border: rgba(223, 179, 94, 0.34);
+  --status-danger: #ee7c80;
+  --status-danger-bg: rgba(238, 124, 128, 0.12);
+  --status-danger-border: rgba(238, 124, 128, 0.36);
+  --status-info: #7db4f0;
 
-  /* Syntax highlighting (AA >= 5:1 on #070707) */
-  --syn-kw: #7ec8ff;
-  --syn-type: #c4b5fd;
-  --syn-str: #86efac;
-  --syn-cmt: #7a7a7a;
-  --syn-num: #fcd34d;
-  --syn-fn: #e5e5e5;
-  --syn-attr: #fda4af;
+  /* Syntax highlighting (WCAG AA >= 5.5:1 on #0E1116) */
+  --syn-kw: #e2c078;
+  --syn-type: #9ec5ff;
+  --syn-str: #8cd9a8;
+  --syn-cmt: #8c96a6;
+  --syn-num: #f2b880;
+  --syn-fn: #f0f0ec;
+  --syn-attr: #f29ca8;
 
   /* Overlays & utility surfaces */
-  --field-bg: #080808;
-  --overlay-hover: rgba(255, 255, 255, 0.035);
-  --topbar-bg: rgba(0, 0, 0, 0.88);
-  --backdrop: rgba(0, 0, 0, 0.78);
-  --canvas-bg: #050505;
-  --scrollbar-thumb: rgba(255, 255, 255, 0.16);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+  --field-bg: #111419;
+  --overlay-hover: rgba(240, 240, 236, 0.045);
+  --topbar-bg: rgba(11, 13, 16, 0.92);
+  --backdrop: rgba(6, 8, 11, 0.78);
+  --canvas-bg: #0e1116;
+  --scrollbar-thumb: rgba(240, 240, 236, 0.18);
+  --scrollbar-thumb-hover: rgba(240, 240, 236, 0.32);
 
-  /* Typography — explicit Inter & JetBrains Mono stacks only */
+  /* Typography — Inter & JetBrains Mono */
   --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
 
-  --text-xs: 0.78125rem;   /* 12.5px */
-  --text-sm: 0.875rem;     /* 14px   */
-  --text-base: 0.96875rem; /* 15.5px */
-  --text-nav: 0.9375rem;   /* 15px   */
-  --text-lg: 1.125rem;     /* 18px   */
-  --text-sub: clamp(1.125rem, 1.5vw, 1.3125rem); /* ~21px subtitle */
-  --text-xl: 1.5rem;       /* 24px   */
-  --text-2xl: 1.5rem;      /* 24px   */
-  --text-3xl: clamp(2.375rem, 4.8vw, 4rem);      /* 38px -> 64px Framer hero display */
+  --text-xs: 0.8125rem;    /* 13px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-nav: 0.9375rem;   /* 15px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-sub: clamp(1.0625rem, 1.35vw, 1.25rem);
+  --text-xl: 1.5rem;       /* 24px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: clamp(2rem, 3.8vw, 3.125rem); /* 32px -> 50px balanced editorial display */
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -122,26 +122,27 @@ html.dark {
   --space-16: 64px;
 
   /* Layout */
-  --sidebar-w: 264px;
-  --topbar-h: 60px;
-  --content-max: 1320px;
+  --sidebar-w: 272px;
+  --topbar-h: 64px;
+  --content-max: 1280px;
+  --prose-max: 72ch;
   --gutter: 32px;
   --card-pad: 24px;
-  --cell-pad: 30px;
+  --cell-pad: 26px;
   --grid-gap: 20px;
-  --control-h: 36px;
-  --control-h-sm: 32px;
+  --control-h: 38px;
+  --control-h-sm: 34px;
 
   /* Shape family */
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-pill: 12px;
-  --radius-tile: 14px;
-  --radius-lg: 16px;
-  --radius-grid: 30px;
+  --radius-pill: 10px;
+  --radius-tile: 12px;
+  --radius-lg: 14px;
+  --radius-grid: 16px;
 
-  /* One soft shadow for modal and mobile drawer only */
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.75);
+  /* Subtle elevation for overlays only */
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
   --shadow-sm: none;
 
   /* Motion */
@@ -162,63 +163,72 @@ html.dark {
   --radius: var(--radius-md);
 }
 
-/* Variable-driven light theme overrides */
+/* Variable-driven warm paper Light theme overrides (WCAG AA compliant) */
 html.light {
   color-scheme: light;
 
-  --bg-primary: #ffffff;
-  --bg-secondary: #fafafa;
-  --bg-surface: #f5f5f5;
-  --bg-elevated: #efefef;
-  --bg-raised: #e6e6e6;
-  --bg-code: #f6f8fa;
-  --bg-cell-hover: #fafafa;
+  --bg-primary: #f7f6f2;
+  --bg-secondary: #efece6;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f4f2ec;
+  --bg-raised: #e7e3da;
+  --bg-code: #f1efe9;
+  --bg-cell-hover: #f4f2ec;
 
-  --border-subtle: rgba(0, 0, 0, 0.06);
-  --border-default: rgba(0, 0, 0, 0.10);
-  --border-strong: rgba(0, 0, 0, 0.16);
-  --border-control: rgba(0, 0, 0, 0.28);
+  --border-subtle: #e5e1d8;
+  --border-default: #d5d1c8;
+  --border-strong: #b8b2a6;
+  --border-control: #8f897d;
 
-  --text-primary: #0a0a0a;
-  --text-secondary: #525252;
-  --text-muted: #666666;
-  --text-faint: #8a8a8a;
-  --nav-text: #555555;
-  --nav-active-bg: rgba(0, 0, 0, 0.06);
-  --nav-hover-bg: rgba(0, 0, 0, 0.035);
+  --text-primary: #15181e;
+  --text-secondary: #444b56;
+  --text-muted: #59616e;
+  --text-faint: #59616e;
+  --nav-text: #3b424d;
+  --nav-active-bg: rgba(138, 102, 32, 0.12);
+  --nav-hover-bg: rgba(21, 24, 30, 0.05);
 
-  --accent: #0077cc;
-  --accent-hover: #005fa3;
-  --accent-subtle: rgba(0, 119, 204, 0.10);
-  --accent-border: rgba(0, 119, 204, 0.35);
+  --accent: #8a6620;
+  --accent-hover: #735316;
+  --accent-subtle: rgba(138, 102, 32, 0.11);
+  --accent-border: rgba(138, 102, 32, 0.38);
   --on-accent: #ffffff;
-  --focus-ring: #0077cc;
+  --focus-ring: #8a6620;
 
-  --pill-bg: #0a0a0a;
-  --pill-text: #ffffff;
-  --pill-hover-bg: #262626;
+  --pill-bg: #15181e;
+  --pill-text: #f7f6f2;
+  --pill-hover-bg: #2b313c;
 
-  --status-danger: #c92a2a;
-  --status-success: #1b7f4b;
-  --status-warning: #a36800;
+  --status-danger: #b42318;
+  --status-danger-bg: rgba(180, 35, 24, 0.09);
+  --status-danger-border: rgba(180, 35, 24, 0.30);
+  --status-success: #166534;
+  --status-success-bg: rgba(22, 101, 52, 0.09);
+  --status-success-border: rgba(22, 101, 52, 0.30);
+  --status-warning: #92400e;
+  --status-warning-bg: rgba(146, 64, 14, 0.09);
+  --status-warning-border: rgba(146, 64, 14, 0.30);
+  --status-info: #1d4ed8;
 
-  --syn-kw: #0550ae;
-  --syn-type: #6f42c1;
-  --syn-str: #116329;
-  --syn-cmt: #6e7781;
-  --syn-num: #953800;
-  --syn-fn: #0a0a0a;
-  --syn-attr: #cf222e;
+  /* Syntax highlighting (WCAG AA >= 5.5:1 on #F1EFE9) */
+  --syn-kw: #7a5410;
+  --syn-type: #1f4e8c;
+  --syn-str: #166534;
+  --syn-cmt: #59616e;
+  --syn-num: #9a3412;
+  --syn-fn: #15181e;
+  --syn-attr: #9f1239;
 
   --field-bg: #ffffff;
-  --overlay-hover: rgba(0, 0, 0, 0.03);
-  --topbar-bg: rgba(255, 255, 255, 0.88);
-  --backdrop: rgba(0, 0, 0, 0.45);
-  --canvas-bg: #f4f4f5;
-  --scrollbar-thumb: rgba(0, 0, 0, 0.18);
-  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.32);
+  --overlay-hover: rgba(21, 24, 30, 0.04);
+  --topbar-bg: rgba(247, 246, 242, 0.92);
+  --backdrop: rgba(21, 24, 30, 0.45);
+  /* Framed dark simulation viewport in both themes */
+  --canvas-bg: #0e1116;
+  --scrollbar-thumb: rgba(21, 24, 30, 0.22);
+  --scrollbar-thumb-hover: rgba(21, 24, 30, 0.38);
 
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.16);
+  --shadow-lg: 0 20px 48px rgba(21, 24, 30, 0.14);
 }
 
 /* ==========================================================================
