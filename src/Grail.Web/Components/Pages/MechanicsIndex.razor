@@ -1,0 +1,232 @@
+@page "/build/mechanics"
+@inject IMechanicRepository MechanicsRepo
+@inject IResourceCatalogService ResourceCatalog
+
+<PageTitle>THE GRAIL — Mechanics Library</PageTitle>
+
+<Breadcrumbs Items="@([("Mechanics Library", null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <div class="grail-section-num">Build · Gameplay systems</div>
+        <h1 class="grail-page-title">Mechanics Library</h1>
+        <p class="grail-page-subtitle">
+            Standardized gameplay mechanics with scene hierarchies, input configurations, common mistakes, and engine-specific source implementations.
+        </p>
+    </div>
+</div>
+
+<form method="get" action="/build/mechanics" class="grail-filter-bar">
+    <select class="grail-select" name="category" aria-label="Filter by Category">
+        <option value="">All Categories</option>
+        @foreach (var c in new[] { "Movement", "Combat", "Architecture", "AI" })
+        {
+            <option value="@c" selected="@(Category == c)">@c</option>
+        }
+    </select>
+
+    <select class="grail-select" name="engine" aria-label="Filter by Engine">
+        <option value="">All Engines</option>
+        @foreach (var e in new[] { EngineKind.Godot, EngineKind.Unity, EngineKind.Unreal, EngineKind.MonoGame })
+        {
+            <option value="@e" selected="@(Engine == e.ToString())">@e</option>
+        }
+    </select>
+
+    <select class="grail-select" name="difficulty" aria-label="Filter by Difficulty">
+        <option value="">All Difficulties</option>
+        @foreach (var d in Enum.GetValues<DifficultyLevel>())
+        {
+            <option value="@d" selected="@(Difficulty == d.ToString())">@d</option>
+        }
+    </select>
+
+    <button type="submit" class="grail-btn grail-btn-primary">Apply Filter</button>
+    @if (!string.IsNullOrEmpty(Category) || !string.IsNullOrEmpty(Engine) || !string.IsNullOrEmpty(Difficulty))
+    {
+        <a href="/build/mechanics" class="grail-btn">Reset</a>
+    }
+</form>
+
+@if (_mechanics.Count == 0)
+{
+    <StatePanel Title="No Mechanics Match Filter" Message="Try resetting one of the category, engine, or difficulty filters above." />
+}
+else
+{
+    <section class="grail-section">
+        <div class="grail-framer-grid">
+            @foreach (var m in _mechanics)
+            {
+                <a href="@($"/build/mechanics/{m.Slug}")" class="grail-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                    </span>
+                    <div class="grail-cell-label">@m.Category · @m.Difficulty · @string.Join(" / ", m.Implementations.Select(i => i.Engine))</div>
+                    <h2 class="grail-card-title">@m.Title</h2>
+                    <p class="grail-card-desc">@m.Description</p>
+                    <span class="grail-cell-action">View implementation <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (_enrichment is not null)
+{
+    <section class="grail-section">
+        <div class="grail-section-header">
+            <div>
+                <div class="grail-section-num">Game feel discipline</div>
+                <h2 class="grail-section-title">Mechanics Checklist, Mistakes &amp; Learning Path</h2>
+            </div>
+        </div>
+        <div class="grail-grid-3">
+            @foreach (var stage in _enrichment.LearningPath)
+            {
+                <div class="grail-cell">
+                    <div class="grail-cell-label">@stage.Level</div>
+                    <h3 class="grail-card-title">@stage.Title</h3>
+                    <p class="grail-card-desc">@stage.Summary</p>
+                    <ul class="grail-step-list">
+                        @foreach (var s in stage.Steps)
+                        {
+                            <li>@s</li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="grail-section">
+        <div class="grail-grid-2">
+            <div class="grail-panel">
+                <h3 class="grail-card-title">Implementation Checklist</h3>
+                <ul class="grail-step-list">
+                    @foreach (var c in _enrichment.QuickStartChecklist)
+                    {
+                        <li>@c</li>
+                    }
+                </ul>
+            </div>
+            <div class="grail-panel">
+                <h3 class="grail-card-title grail-card-title-warn">Frequent Mechanics Pitfalls</h3>
+                <ul class="grail-step-list">
+                    @foreach (var m in _enrichment.CommonMistakes)
+                    {
+                        <li>@m</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    @if (_enrichment.ExtraCodeExamples.Count > 0)
+    {
+        <section class="grail-section">
+            @foreach (var ex in _enrichment.ExtraCodeExamples)
+            {
+                <CodeBlock Code="@ex.Code" FileName="@ex.FileName" Engine="@ex.Engine" Language="@ex.Language" EngineVersion="@ex.EngineVersion" SetupNotes="@ex.SetupNotes" />
+            }
+        </section>
+    }
+
+    <section class="grail-section">
+        <div class="grail-section-header">
+            <div>
+                <div class="grail-section-num">Terminology</div>
+                <h2 class="grail-section-title">Game Feel &amp; Combat Glossary</h2>
+            </div>
+        </div>
+        <div class="grail-grid-3">
+            @foreach (var term in _enrichment.Glossary)
+            {
+                <div class="grail-cell">
+                    <h3 class="grail-glossary-term">@term.Term</h3>
+                    <p class="grail-card-desc">@term.Definition</p>
+                    @if (!string.IsNullOrWhiteSpace(term.FormulaOrSyntax))
+                    {
+                        <code class="grail-glossary-code">@term.FormulaOrSyntax</code>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="grail-section" data-res-section>
+    <div class="grail-section-header">
+        <div>
+            <div class="grail-section-num">Verified references · <span data-res-count>@_resources.Count</span> items</div>
+            <h2 class="grail-section-title">Curated Mechanics &amp; Game Feel Resources</h2>
+        </div>
+    </div>
+
+    <div class="grail-chip-bar" role="group" aria-label="Filter resources">
+        <span class="grail-chip-group-label">Type:</span>
+        <button type="button" class="grail-chip active" data-res-filter data-filter-group="type" data-filter-value="all" aria-pressed="true">All</button>
+        @foreach (var t in _resources.Select(r => r.Type).Distinct().Order())
+        {
+            <button type="button" class="grail-chip" data-res-filter data-filter-group="type" data-filter-value="@t" aria-pressed="false">@t</button>
+        }
+        <span class="grail-chip-group-label">Level:</span>
+        <button type="button" class="grail-chip active" data-res-filter data-filter-group="level" data-filter-value="all" aria-pressed="true">All</button>
+        @foreach (var lv in new[] { "Beginner", "Intermediate", "Advanced" })
+        {
+            <button type="button" class="grail-chip" data-res-filter data-filter-group="level" data-filter-value="@lv" aria-pressed="false">@lv</button>
+        }
+        <span class="grail-chip-group-label">Cost:</span>
+        <button type="button" class="grail-chip active" data-res-filter data-filter-group="cost" data-filter-value="all" aria-pressed="true">All</button>
+        <button type="button" class="grail-chip" data-res-filter data-filter-group="cost" data-filter-value="free" aria-pressed="false">Free</button>
+        <button type="button" class="grail-chip" data-res-filter data-filter-group="cost" data-filter-value="paid" aria-pressed="false">Paid</button>
+    </div>
+
+    <div class="grail-framer-grid">
+        @foreach (var res in _resources)
+        {
+            <div class="grail-cell grail-cell-interactive"
+                 data-res-item
+                 data-res-type="@res.Type"
+                 data-res-level="@res.Level"
+                 data-res-cost="@(res.IsFree ? "free" : "paid")">
+                <span class="grail-icon-tile" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </span>
+                <div class="grail-cell-label">@res.Type · @res.Level · @(res.IsFree ? "Free" : "Paid")</div>
+                <h3 class="grail-card-title">@res.Title</h3>
+                <p class="grail-card-desc">@res.Description</p>
+                <div class="grail-res-meta-row">
+                    <span>@res.Source · Verified @res.LastVerified</span>
+                </div>
+                <div class="grail-res-meta-row">
+                    <a href="@res.Url" target="_blank" rel="noopener noreferrer" class="grail-ext-link">Open guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                    <BookmarkButton EntityKind="EntityKind.Resource" Slug="@res.Slug" Title="@res.Title" Subtitle="@($"{res.Source} · {res.Type}")" Url="@res.Url" />
+                </div>
+            </div>
+        }
+    </div>
+    <div class="grail-state-panel grail-res-hidden" data-res-empty>
+        <h3 class="grail-state-title">No Matching Resources</h3>
+        <p class="grail-state-message">Try resetting one of the filter chips above back to All.</p>
+    </div>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "category")] public string? Category { get; set; }
+    [SupplyParameterFromQuery(Name = "engine")] public string? Engine { get; set; }
+    [SupplyParameterFromQuery(Name = "difficulty")] public string? Difficulty { get; set; }
+
+    private IReadOnlyList<Mechanic> _mechanics = [];
+    private IReadOnlyList<CuratedResourceDto> _resources = [];
+    private AreaEnrichmentDto? _enrichment;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        EngineKind? eng = Enum.TryParse<EngineKind>(Engine, true, out var pe) ? pe : null;
+        DifficultyLevel? diff = Enum.TryParse<DifficultyLevel>(Difficulty, true, out var pd) ? pd : null;
+        _mechanics = await MechanicsRepo.GetAllAsync(Category, eng, null, diff);
+        _resources = ResourceCatalog.GetResourcesForArea("mechanics");
+        _enrichment = ResourceCatalog.GetAreaEnrichment("mechanics");
+    }
+}

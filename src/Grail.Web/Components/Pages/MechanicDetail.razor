@@ -1,0 +1,337 @@
+@page "/build/mechanics/{Slug}"
+@using System.Text.Json
+@inject IMechanicRepository MechanicsRepo
+@inject IPersonalizationRepository Personalization
+@inject IResourceCatalogService ResourceCatalog
+
+<PageTitle>THE GRAIL — @(_mechanic?.Title ?? "Mechanic Not Found")</PageTitle>
+
+@if (_mechanic is null)
+{
+    <StatePanel IsError="true" Title="Mechanic Not Found" Message="@($"No mechanic found for slug '{Slug}'.")">
+        <a href="/build/mechanics" class="grail-btn">Back to Mechanics Library</a>
+    </StatePanel>
+}
+else
+{
+    <Breadcrumbs Items="@([("Mechanics Library", "/build/mechanics"), (_mechanic.Title, null)])" />
+
+    <div class="grail-page-header">
+        <div>
+            <div class="grail-badges grail-badges-lead">
+                <span class="grail-badge grail-badge-gold">@_mechanic.Category</span>
+                <span class="grail-badge">@_mechanic.Difficulty</span>
+                @foreach (var impl in _mechanic.Implementations)
+                {
+                    <span class="grail-badge">@impl.Engine · @impl.Language</span>
+                }
+            </div>
+            <h1 class="grail-page-title">@_mechanic.Title</h1>
+            <p class="grail-page-subtitle">@_mechanic.Description</p>
+        </div>
+        <div class="grail-header-actions">
+            @if (!string.IsNullOrWhiteSpace(_mechanic.RelatedDemoSlug))
+            {
+                <a href="@($"/build/demos/{_mechanic.RelatedDemoSlug}")" class="grail-btn grail-btn-pill grail-btn-sm">Launch Interactive Demo</a>
+            }
+            @if (!string.IsNullOrWhiteSpace(_mechanic.RelatedBlueprintSlug))
+            {
+                <a href="@($"/build/blueprints/{_mechanic.RelatedBlueprintSlug}")" class="grail-btn grail-btn-sm">Open Scene Blueprint</a>
+            }
+            <BookmarkButton EntityKind="EntityKind.Mechanic"
+                            Slug="@_mechanic.Slug"
+                            Title="@_mechanic.Title"
+                            Subtitle="@_mechanic.Description"
+                            Url="@($"/build/mechanics/{_mechanic.Slug}")" />
+        </div>
+    </div>
+
+    <div class="grail-doc-layout">
+        <div class="grail-doc-main">
+            <!-- 1. Overview & 2. Expected Result & 3. Supported Engines -->
+            <section id="overview" class="grail-section">
+                <div class="grail-section-header">
+                    <div>
+                        <div class="grail-section-num">01 · Overview &amp; expected result</div>
+                        <h2 class="grail-section-title">Gameplay Specification</h2>
+                    </div>
+                </div>
+
+                <div class="grail-grid-2">
+                    <div class="grail-panel">
+                        <h3 class="grail-card-title">Expected In-Game Behavior</h3>
+                        <p class="grail-card-desc">@_mechanic.ExpectedResult</p>
+                    </div>
+                    <div class="grail-panel">
+                        <h3 class="grail-card-title">Input &amp; Action Mapping</h3>
+                        <p class="grail-card-desc">@_mechanic.InputConfiguration</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Scene Hierarchy, 5. Setup Instructions, 6. Complete Code Implementation -->
+            <section id="implementation" class="grail-section">
+                <div class="grail-section-header">
+                    <div>
+                        <div class="grail-section-num">02 · Engine implementations</div>
+                        <h2 class="grail-section-title">Hierarchy, Setup &amp; Complete Source Code</h2>
+                    </div>
+                </div>
+
+                @if (_mechanic.Implementations.Count > 1)
+                {
+                    <div class="grail-tabs" role="tablist" aria-label="Engine Implementation Tabs">
+                        @{
+                            int idx = 0;
+                            foreach (var impl in _mechanic.Implementations)
+                            {
+                                var tabId = $"eng-{impl.Engine}";
+                                <button type="button"
+                                        id="@($"tab-{tabId}")"
+                                        role="tab"
+                                        class="grail-tab @(idx == 0 ? "active" : "")"
+                                        data-engine-tab="@tabId"
+                                        aria-selected="@(idx == 0 ? "true" : "false")">
+                                    @impl.Engine (@impl.Language)
+                                </button>
+                                idx++;
+                            }
+                        }
+                    </div>
+                }
+
+                @{
+                    int pIdx = 0;
+                    foreach (var impl in _mechanic.Implementations)
+                    {
+                        var panelId = $"eng-{impl.Engine}";
+                        <div class="grail-engine-pane @(pIdx == 0 ? "" : "grail-tab-pane-hidden")"
+                             role="tabpanel"
+                             aria-labelledby="@($"tab-{panelId}")"
+                             data-engine-pane="@panelId">
+                            <div class="grail-grid-2">
+                                @if (!string.IsNullOrWhiteSpace(impl.SceneHierarchyText))
+                                {
+                                    <div class="grail-panel">
+                                        <div class="grail-section-num">Scene / component hierarchy (@impl.Engine)</div>
+                                        <pre class="grail-pre">@impl.SceneHierarchyText</pre>
+                                    </div>
+                                }
+                                <div class="grail-panel">
+                                    <div class="grail-section-num">Setup instructions (@impl.EngineVersion)</div>
+                                    <p class="grail-card-desc">@impl.SetupInstructions</p>
+                                </div>
+                            </div>
+
+                            <CodeBlock Code="@impl.CodeRaw"
+                                       FileName="@impl.FileName"
+                                       Engine="@impl.Engine.ToString()"
+                                       Language="@impl.Language.ToString()"
+                                       EngineVersion="@impl.EngineVersion"
+                                       SetupNotes="@impl.SetupInstructions" />
+                        </div>
+                        pIdx++;
+                    }
+                }
+            </section>
+
+            <!-- 7. Code Explanation -->
+            <section id="explanation" class="grail-section">
+                <div class="grail-section-header">
+                    <div>
+                        <div class="grail-section-num">03 · Architectural walkthrough</div>
+                        <h2 class="grail-section-title">How the Implementation Works</h2>
+                    </div>
+                </div>
+                <div class="grail-callout">
+                    <p>@_mechanic.ImplementationExplanation</p>
+                </div>
+            </section>
+
+            <!-- 8. Common Mistakes & 9. Variations -->
+            <section id="pitfalls" class="grail-section">
+                <div class="grail-section-header">
+                    <div>
+                        <div class="grail-section-num">04 · Pitfalls &amp; extensions</div>
+                        <h2 class="grail-section-title">Common Mistakes &amp; Gameplay Variations</h2>
+                    </div>
+                </div>
+
+                <div class="grail-grid-2">
+                    <div class="grail-panel">
+                        <h3 class="grail-card-title grail-card-title-warn">Common Mistakes to Avoid</h3>
+                        <ul class="grail-list">
+                            @foreach (var m in _mistakes)
+                            {
+                                <li>@m</li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="grail-panel">
+                        <h3 class="grail-card-title">Variations &amp; Tuning Ideas</h3>
+                        <ul class="grail-list">
+                            @foreach (var v in _variations)
+                            {
+                                <li>@v</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            @if (_advisory is not null)
+            {
+                <section id="advisory" class="grail-section">
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">05 · Design tradeoffs</div>
+                            <h2 class="grail-section-title">When to Use, Alternatives &amp; Performance</h2>
+                        </div>
+                    </div>
+                    <div class="grail-grid-3">
+                        <div class="grail-panel">
+                            <h3 class="grail-card-title">Best Suited For</h3>
+                            <ul class="grail-step-list">
+                                @foreach (var u in _advisory.WhenToUse)
+                                {
+                                    <li>@u</li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="grail-panel">
+                            <h3 class="grail-card-title grail-card-title-warn">When NOT to Use</h3>
+                            <ul class="grail-step-list">
+                                @foreach (var n in _advisory.WhenNotToUse)
+                                {
+                                    <li>@n</li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="grail-panel">
+                            <h3 class="grail-card-title">Performance Tips</h3>
+                            <ul class="grail-step-list">
+                                @foreach (var p in _advisory.PerformanceTips)
+                                {
+                                    <li>@p</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            }
+
+            @if (_curatedResources.Count > 0)
+            {
+                <section id="curated-resources" class="grail-section" data-res-section>
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">06 · Curated guides · <span data-res-count>@_curatedResources.Count</span> items</div>
+                            <h2 class="grail-section-title">Related Mechanics References</h2>
+                        </div>
+                    </div>
+                    <div class="grail-chip-bar" role="group" aria-label="Filter resources">
+                        <span class="grail-chip-group-label">Type:</span>
+                        <button type="button" class="grail-chip active" data-res-filter data-filter-group="type" data-filter-value="all" aria-pressed="true">All</button>
+                        @foreach (var t in _curatedResources.Select(r => r.Type).Distinct().Order())
+                        {
+                            <button type="button" class="grail-chip" data-res-filter data-filter-group="type" data-filter-value="@t" aria-pressed="false">@t</button>
+                        }
+                        <span class="grail-chip-group-label">Level:</span>
+                        <button type="button" class="grail-chip active" data-res-filter data-filter-group="level" data-filter-value="all" aria-pressed="true">All</button>
+                        @foreach (var lv in new[] { "Beginner", "Intermediate", "Advanced" })
+                        {
+                            <button type="button" class="grail-chip" data-res-filter data-filter-group="level" data-filter-value="@lv" aria-pressed="false">@lv</button>
+                        }
+                    </div>
+                    <div class="grail-grid-2">
+                        @foreach (var res in _curatedResources)
+                        {
+                            <div class="grail-cell grail-cell-interactive"
+                                 data-res-item
+                                 data-res-type="@res.Type"
+                                 data-res-level="@res.Level"
+                                 data-res-cost="@(res.IsFree ? "free" : "paid")">
+                                <div class="grail-cell-label">@res.Type · @res.Level · @(res.IsFree ? "Free" : "Paid")</div>
+                                <h3 class="grail-card-title">@res.Title</h3>
+                                <p class="grail-card-desc">@res.Description</p>
+                                <div class="grail-res-meta-row">
+                                    <span>@res.Source · Verified @res.LastVerified</span>
+                                </div>
+                                <div class="grail-res-meta-row">
+                                    <a href="@res.Url" target="_blank" rel="noopener noreferrer" class="grail-ext-link">Open guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                                    <BookmarkButton EntityKind="EntityKind.Resource" Slug="@res.Slug" Title="@res.Title" Subtitle="@($"{res.Source} · {res.Type}")" Url="@res.Url" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="grail-state-panel grail-res-hidden" data-res-empty>
+                        <h3 class="grail-state-title">No Matching Resources</h3>
+                        <p class="grail-state-message">Try switching one of the filter chips above back to All.</p>
+                    </div>
+                </section>
+            }
+
+            <!-- 10. Official References -->
+            @if (_references.Count > 0)
+            {
+                <section id="references" class="grail-section">
+                    <div class="grail-section-header">
+                        <div>
+                            <div class="grail-section-num">07 · Primary engine docs</div>
+                            <h2 class="grail-section-title">Official Engine Documentation</h2>
+                        </div>
+                    </div>
+                    <div class="grail-panel">
+                        <ul class="grail-list grail-reflist">
+                            @foreach (var r in _references)
+                            {
+                                <li><a href="@r.Url" target="_blank" rel="noopener noreferrer">@r.Title</a> <span class="grail-muted">(@r.Source)</span></li>
+                            }
+                        </ul>
+                    </div>
+                </section>
+            }
+        </div>
+
+        <aside class="grail-doc-rail" aria-label="On this page">
+            <h2 class="grail-rail-title">Mechanic Sections</h2>
+            <ul class="grail-rail-links">
+                <li><a href="@($"/build/mechanics/{_mechanic.Slug}#overview")">01. Overview &amp; Result</a></li>
+                <li><a href="@($"/build/mechanics/{_mechanic.Slug}#implementation")">02. Hierarchy, Setup &amp; Code</a></li>
+                <li><a href="@($"/build/mechanics/{_mechanic.Slug}#explanation")">03. Code Walkthrough</a></li>
+                <li><a href="@($"/build/mechanics/{_mechanic.Slug}#pitfalls")">04. Mistakes &amp; Variations</a></li>
+                <li><a href="@($"/build/mechanics/{_mechanic.Slug}#advisory")">05. When to Use &amp; Perf</a></li>
+                <li><a href="@($"/build/mechanics/{_mechanic.Slug}#curated-resources")">06. Curated Resources</a></li>
+                @if (_references.Count > 0)
+                {
+                    <li><a href="@($"/build/mechanics/{_mechanic.Slug}#references")">07. Official References</a></li>
+                }
+            </ul>
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private Mechanic? _mechanic;
+    private IReadOnlyList<string> _mistakes = [];
+    private IReadOnlyList<string> _variations = [];
+    private IReadOnlyList<ReferenceLinkDto> _references = [];
+    private MechanicAdvisoryDto? _advisory;
+    private IReadOnlyList<CuratedResourceDto> _curatedResources = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _mechanic = await MechanicsRepo.GetBySlugAsync(Slug);
+        if (_mechanic is not null)
+        {
+            _mistakes = JsonSerializer.Deserialize<List<string>>(_mechanic.CommonMistakesJson) ?? [];
+            _variations = JsonSerializer.Deserialize<List<string>>(_mechanic.VariationsJson) ?? [];
+            _references = JsonSerializer.Deserialize<List<ReferenceLinkDto>>(_mechanic.OfficialReferencesJson) ?? [];
+            _advisory = ResourceCatalog.GetMechanicAdvisory(_mechanic.Slug);
+            _curatedResources = ResourceCatalog.GetResourcesForArea("mechanics");
+            await Personalization.RecordViewAsync(EntityKind.Mechanic, _mechanic.Slug, _mechanic.Title, $"/build/mechanics/{_mechanic.Slug}");
+        }
+    }
+}
