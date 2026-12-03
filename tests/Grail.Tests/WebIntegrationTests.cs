@@ -172,16 +172,19 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
     }
 
     [Fact]
-    public async Task SandboxAndHeaderNavigation_RenderModesLanguagesAndAccessibleDropdowns()
+    public async Task SandboxAndHeaderNavigation_RenderModesLanguagesAndPixelBurgerDrawer()
     {
         using var client = factory.CreateClient();
         var html = await client.GetStringAsync("/build/sandbox");
 
-        // Header navigation accessible disclosure dropdowns (redundant popup modal removed)
+        // Pixel burger navigation drawer with pixelated spinning G crest and expandable feature segments
+        Assert.Contains("grail-burger-btn", html);
+        Assert.Contains("grail-pixel-circle", html);
+        Assert.Contains("grail-pixel-logo-spin", html);
         Assert.Contains("data-nav-trigger=\"build\"", html);
         Assert.Contains("aria-controls=\"grail-nav-menu-build\"", html);
         Assert.Contains("id=\"grail-nav-menu-build\"", html);
-        Assert.Contains("grail-nav-hover-menu", html);
+        Assert.Contains("grail-drawer-group-panel", html);
         Assert.DoesNotContain("id=\"grail-nav-popup\"", html);
 
         // User Sandbox archetypes, languages, editor, and live canvas stage

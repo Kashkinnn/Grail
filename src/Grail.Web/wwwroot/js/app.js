@@ -76,32 +76,13 @@ function trapActiveOverlayFocus(e) {
     }
 }
 
-function openNavDropdown(group) {
-    closeAllNavDropdowns(false);
-    const item = document.querySelector(`.grail-nav-item[data-nav-group="${group}"]`);
+function toggleNavGroup(group) {
+    const item = document.querySelector(`.grail-drawer-group[data-nav-group="${group}"]`);
     const trigger = item?.querySelector('[data-nav-trigger]');
     if (!item || !trigger) return;
 
-    activeNavGroup = group;
-    item.classList.add('open');
-    trigger.setAttribute('aria-expanded', 'true');
-}
-
-function closeAllNavDropdowns(restoreFocus = false) {
-    const prevGroup = activeNavGroup;
-    activeNavGroup = null;
-    document.querySelectorAll('.grail-nav-item.open').forEach((item) => {
-        item.classList.remove('open');
-    });
-    document.querySelectorAll('[data-nav-trigger]').forEach((btn) => {
-        btn.setAttribute('aria-expanded', 'false');
-    });
-    if (restoreFocus && prevGroup) {
-        const trigger = document.querySelector(`[data-nav-trigger="${prevGroup}"]`);
-        if (trigger instanceof HTMLElement) {
-            trigger.focus();
-        }
-    }
+    const isOpen = item.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(isOpen));
 }
 
 function initGlobalListeners() {
@@ -112,26 +93,16 @@ function initGlobalListeners() {
         trapActiveOverlayFocus(e);
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
-            closeAllNavDropdowns(false);
+            setSidebarOpen(false, false);
             openSearchModal();
         } else if (e.key === 'Escape') {
             const modal = document.getElementById('grail-search-modal');
             const sb = document.getElementById('grail-sidebar');
             if (modal?.classList.contains('open')) {
                 closeSearchModal();
-            } else if (activeNavGroup) {
-                closeAllNavDropdowns(true);
             } else if (sb?.classList.contains('open')) {
                 setSidebarOpen(false, true);
             }
-        }
-    });
-
-    document.addEventListener('focusin', (e) => {
-        if (!activeNavGroup) return;
-        const activeItem = document.querySelector(`.grail-nav-item[data-nav-group="${activeNavGroup}"]`);
-        if (activeItem && e.target instanceof Node && !activeItem.contains(e.target)) {
-            closeAllNavDropdowns(false);
         }
     });
 
@@ -143,20 +114,13 @@ function initGlobalListeners() {
         if (navTrigger instanceof HTMLElement) {
             const group = navTrigger.dataset.navTrigger;
             if (group) {
-                if (activeNavGroup === group) {
-                    closeAllNavDropdowns(false);
-                } else {
-                    closeSearchModal();
-                    openNavDropdown(group);
-                }
+                toggleNavGroup(group);
             }
             return;
         }
 
-        if (target.closest('.grail-nav-dropdown-link')) {
-            closeAllNavDropdowns(false);
-        } else if (activeNavGroup && !target.closest('.grail-nav-item')) {
-            closeAllNavDropdowns(false);
+        if (target.closest('#grail-sidebar a[href]')) {
+            setSidebarOpen(false, false);
         }
 
         if (target.closest('[data-sidebar-close]')) {
@@ -635,7 +599,6 @@ function initPageModules() {
     initGlobalListeners();
     syncThemeFromStorage();
     initSearchInput();
-    closeAllNavDropdowns(false);
     setSidebarOpen(false, false);
 
     const rootNode = document.querySelector('[data-tree-select].selected');

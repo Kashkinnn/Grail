@@ -3,22 +3,37 @@
 <div class="grail-shell">
     <a href="#grail-main" class="grail-skip-link">Skip to main content</a>
 
-    <!-- Mobile slide-in navigation drawer (hidden on desktop above 960px) -->
-    <aside id="grail-sidebar" class="grail-sidebar" aria-label="Mobile Navigation">
-        <div class="grail-sidebar-header flex items-center justify-between gap-2">
-            <a href="/" class="grail-brand">
-                <div class="grail-brand-crest" aria-hidden="true">G</div>
-                <div>
-                    <div class="grail-brand-title font-semibold tracking-tight text-grail-text">The Grail</div>
-                    <div class="grail-brand-sub text-grail-muted">Game Dev Reference</div>
+    <!-- Retro Pixel Slide-In Navigation Drawer (opened via header burger icon on all viewports) -->
+    <aside id="grail-sidebar" class="grail-sidebar" aria-label="Primary Navigation Drawer">
+        <div class="grail-sidebar-top">
+            <button type="button" class="grail-btn grail-btn-sm grail-sidebar-close-btn" data-sidebar-close aria-label="Close navigation menu">
+                <span aria-hidden="true">✕</span>
+                <span>ESC</span>
+            </button>
+
+            <a href="/" class="grail-pixel-emblem-link" aria-label="The Grail Home">
+                <div class="grail-pixel-circle" aria-hidden="true">
+                    <!-- 16x16 stepped pixelated circle ring -->
+                    <svg class="grail-pixel-circle-svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                        <!-- Inner pixel fill -->
+                        <path class="grail-px-fill" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2V1z" />
+                        <!-- Outer stepped gold pixel border -->
+                        <path class="grail-px-ring" d="M5 0h6v1H5zM3 1h2v1H3zM11 1h2v1h-2zM2 2h1v1H2zM13 2h1v1h-1zM1 3h1v2H1zM14 3h1v2h-1zM0 5h1v6H0zM15 5h1v6h-1zM1 11h1v2H1zM14 11h1v2h-1zM2 13h1v1H2zM13 13h1v1h-1zM3 14h2v1H3zM11 14h2v1h-2zM5 15h6v1H5z" />
+                        <!-- Inner retro corner highlight pixels -->
+                        <path class="grail-px-glint" d="M5 2h2v1H5zM3 3h1v1H3zM2 5h1v2H2z" />
+                    </svg>
+                    <span class="grail-pixel-logo-spin">G</span>
                 </div>
+                <div class="grail-pixel-emblem-title">THE GRAIL</div>
+                <div class="grail-pixel-emblem-sub">GAME DEV CODEX</div>
             </a>
-            <button type="button" class="grail-btn grail-btn-sm transition-colors" data-sidebar-close aria-label="Close navigation menu">Close</button>
         </div>
-        <NavMenu IsMobileDrawer="true" />
+
+        <NavMenu />
+
         <div class="grail-sidebar-footer">
             <span>.NET 10 LTS</span>
-            <span>SQLite FTS5</span>
+            <span>SQLITE FTS5</span>
         </div>
     </aside>
     <div class="grail-sidebar-backdrop" data-sidebar-toggle aria-hidden="true"></div>
@@ -26,20 +41,29 @@
     <div class="grail-main-wrap">
         <header class="grail-topbar">
             <div class="grail-topbar-left">
-                <button type="button" class="grail-btn grail-mobile-toggle" data-sidebar-toggle aria-label="Toggle navigation menu" aria-controls="grail-sidebar" aria-expanded="false">
-                    <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-                    <span class="grail-btn-label">Menu</span>
+                <button type="button"
+                        class="grail-btn grail-burger-btn"
+                        data-sidebar-toggle
+                        aria-label="Open navigation menu"
+                        aria-controls="grail-sidebar"
+                        aria-expanded="false"
+                        title="Open navigation menu">
+                    <svg class="grail-burger-icon" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                        <rect x="2" y="3" width="12" height="2" />
+                        <rect x="2" y="7" width="12" height="2" />
+                        <rect x="2" y="11" width="12" height="2" />
+                    </svg>
+                    <span class="grail-btn-label">MENU</span>
                 </button>
                 <a href="/" class="grail-brand grail-topbar-brand">
                     <div class="grail-brand-crest" aria-hidden="true">G</div>
-                    <div class="grail-brand-title">The Grail</div>
+                    <div class="grail-brand-title">THE GRAIL</div>
                 </a>
-                <NavMenu />
             </div>
 
             <div class="grail-topbar-center">
                 <button type="button" class="grail-search-trigger" data-search-open aria-label="Open quick search dialog">
-                    <svg class="grail-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    <svg class="grail-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="4" width="11" height="11" /><path d="m16 16 4 4" /></svg>
                     <span class="grail-search-trigger-text">Search docs, engines, sandbox...</span>
                     <span class="grail-kbd">Ctrl+K</span>
                 </button>
@@ -52,21 +76,17 @@
                         aria-label="Switch to light theme"
                         aria-pressed="false"
                         title="Toggle light/dark theme">
-                    <svg class="grail-btn-icon grail-theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
-                    <svg class="grail-btn-icon grail-theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" /></svg>
+                    <svg class="grail-btn-icon grail-theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="9" y="9" width="6" height="6" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></svg>
+                    <svg class="grail-btn-icon grail-theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20 13A8 8 0 1 1 11 4a6 6 0 0 0 9 9Z" /></svg>
                     <span class="grail-btn-label" data-theme-label>Light</span>
                 </button>
-                <a href="/search" class="grail-topbar-link" aria-label="Filter Search">
-                    <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
-                    <span class="grail-btn-label">Filter</span>
-                </a>
                 <a href="/build/sandbox" class="grail-btn grail-btn-sm" aria-label="User Code Sandbox">
-                    <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m8 9 3 3-3 3" /><path d="M13 15h3" /></svg>
+                    <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="4" width="18" height="16" /><path d="m8 9 3 3-3 3" /><path d="M13 15h3" /></svg>
                     <span class="grail-btn-label">Sandbox</span>
                 </a>
                 <a href="/resources/forge" class="grail-btn grail-btn-sm grail-btn-pill" aria-label="Project Forge">
-                    <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
-                    <span class="grail-btn-label">Project Forge</span>
+                    <svg class="grail-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+                    <span class="grail-btn-label">Forge</span>
                 </a>
             </div>
         </header>
@@ -81,7 +101,7 @@
 <div id="grail-search-modal" class="grail-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="grail-search-label">
     <div class="grail-modal">
         <div class="grail-modal-header">
-            <svg class="grail-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <svg class="grail-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="4" y="4" width="11" height="11" /><path d="m16 16 4 4" /></svg>
             <span id="grail-search-label" class="grail-sr-only">Search The Grail</span>
             <input id="grail-search-input"
                    class="grail-modal-input"
