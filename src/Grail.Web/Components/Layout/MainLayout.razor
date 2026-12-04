@@ -118,5 +118,32 @@
     </div>
 </div>
 
+<!-- Floating bottom-right pixel Light/Dark theme toggle -->
+<button type="button"
+        class="grail-btn grail-theme-toggle grail-theme-fab"
+        data-theme-toggle
+        aria-label="Switch to light theme"
+        aria-pressed="false"
+        title="Toggle light/dark theme">
+    <svg class="grail-pixel-theme-icon grail-theme-icon-sun" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+        <rect x="6" y="6" width="4" height="4" />
+        <rect x="7" y="1" width="2" height="3" />
+        <rect x="7" y="12" width="2" height="3" />
+        <rect x="1" y="7" width="3" height="2" />
+        <rect x="12" y="7" width="3" height="2" />
+        <rect x="3" y="3" width="2" height="2" />
+        <rect x="11" y="11" width="2" height="2" />
+        <rect x="11" y="3" width="2" height="2" />
+        <rect x="3" y="11" width="2" height="2" />
+    </svg>
+    <svg class="grail-pixel-theme-icon grail-theme-icon-moon" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+        <path d="M6 2h4v1H8v2H7v6h1v2h2v1H6v-1H4v-1H3v-2H2V6h1V4h1V3h2V2z" />
+        <rect x="10" y="3" width="2" height="1" />
+        <rect x="10" y="12" width="2" height="1" />
+        <rect x="12" y="4" width="1" height="2" />
+        <rect x="12" y="10" width="1" height="2" />
+    </svg>
+</button>
+
 <!-- Screen-reader live status announcements -->
 <div id="grail-live-region" class="grail-sr-only" aria-live="polite" aria-atomic="true"></div>

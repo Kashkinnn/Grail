@@ -396,7 +396,7 @@ a:hover {
 .grail-sidebar-close-btn {
   position: absolute;
   top: var(--space-3);
-  right: var(--space-3);
+  left: var(--space-3);
   font-family: var(--font-pixel-ui);
   font-size: 0.72rem;
   gap: 5px;
@@ -3127,6 +3127,37 @@ body:has(#grail-search-modal.open) {
   .grail-state-panel {
     padding: var(--space-10) var(--space-4);
   }
+}
+
+/* Floating bottom-right pixel Light/Dark toggle */
+.grail-theme-fab {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 45;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  color: var(--accent);
+  border: 2px solid var(--accent-border);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+
+.grail-theme-fab:hover {
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+  color: var(--accent-hover);
+}
+
+.grail-pixel-theme-icon {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
 }
 
 /* Theme toggle button icons */
