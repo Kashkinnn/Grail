@@ -421,6 +421,7 @@ a:hover {
   height: 96px;
   display: grid;
   place-items: center;
+  perspective: 280px;
   filter: drop-shadow(4px 4px 0 var(--pixel-shadow));
 }
 
@@ -454,17 +455,19 @@ a:hover {
   line-height: 1;
   color: var(--accent);
   text-shadow: 3px 3px 0 var(--pixel-shadow);
-  animation: grail-pixel-spin 12s linear infinite;
+  animation: grail-pixel-spin 8s linear infinite;
   transform-origin: center center;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
   user-select: none;
 }
 
 @keyframes grail-pixel-spin {
   from {
-    transform: rotate(0deg);
+    transform: rotateX(0deg);
   }
   to {
-    transform: rotate(360deg);
+    transform: rotateX(360deg);
   }
 }
 
