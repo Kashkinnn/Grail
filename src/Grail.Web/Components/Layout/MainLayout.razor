@@ -1,15 +1,16 @@
 @inherits LayoutComponentBase
 @inject IGrailDatabaseInfo DbInfo
+@inject NavigationManager Nav
 
-<div class="grail-shell">
+<div class="grail-shell" data-scene="@CurrentScene">
+    <GrailSceneBackdrop Scene="@CurrentScene" />
     <a href="#grail-main" class="grail-skip-link">Skip to main content</a>
 
     <!-- Retro Pixel Slide-In Navigation Drawer (opened via header burger icon on all viewports) -->
     <aside id="grail-sidebar" class="grail-sidebar" aria-label="Primary Navigation Drawer">
         <div class="grail-sidebar-top">
-            <button type="button" class="grail-btn grail-btn-sm grail-sidebar-close-btn" data-sidebar-close aria-label="Close navigation menu">
+            <button type="button" class="grail-btn grail-btn-sm grail-sidebar-close-btn" data-sidebar-close aria-label="Close navigation menu" title="Close navigation menu">
                 <span aria-hidden="true">✕</span>
-                <span>ESC</span>
             </button>
 
             <a href="/" class="grail-pixel-emblem-link" aria-label="The Grail Home">
@@ -23,7 +24,19 @@
                         <!-- Inner retro corner highlight pixels -->
                         <path class="grail-px-glint" d="M5 2h2v1H5zM3 3h1v1H3zM2 5h1v2H2z" />
                     </svg>
-                    <span class="grail-pixel-logo-spin">G</span>
+                    <div class="grail-pixel-logo-spin grail-chalice-3d">
+                        @foreach (var layerClass in new[] { "layer-z-back", "layer-z-mid-back", "layer-z-core", "layer-z-mid-front", "layer-z-front", "layer-cross" })
+                        {
+                            <svg class="grail-chalice-layer @layerClass" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                                <!-- Outer chalice silhouette in gold -->
+                                <path class="grail-ch-body" d="M3 2h10v2h-1v2h-1v1h-1v1H9v2h1v1H9v1h2v1h1v1H4v-1h1v-1h2v-1H6v-1h1V8H6V7H5V6H4V4H3V2z" />
+                                <!-- Inner cup cavity & right shadow depth -->
+                                <path class="grail-ch-shade" d="M5 2h6v1H5zM10 4h2v2h-1v1h-1V4zM8 8h1v4H8zM9 13h2v1H9z" />
+                                <!-- Left rim specular highlight -->
+                                <path class="grail-ch-shine" d="M3 2h2v1H3zM4 4h1v2H4zM5 6h1v1H5zM7 8h1v3H7zM5 13h2v1H5z" />
+                            </svg>
+                        }
+                    </div>
                 </div>
                 <div class="grail-pixel-emblem-title">THE GRAIL</div>
                 <div class="grail-pixel-emblem-sub">GAME DEV CODEX</div>
@@ -136,3 +149,7 @@
 <div id="grail-live-region" class="grail-sr-only" aria-live="polite" aria-atomic="true"></div>
 
 <ReconnectModal />
+
+@code {
+    private string CurrentScene => GrailSceneBackdrop.ResolveScene(Nav.Uri);
+}

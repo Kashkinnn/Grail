@@ -249,4 +249,36 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
         Assert.Equal("ok", body["status"]?.ToString());
         Assert.Equal("SQLite", body["database"]?.ToString());
     }
+
+    [Theory]
+    [InlineData("/", "dashboard")]
+    [InlineData("/learn/languages", "languages")]
+    [InlineData("/learn/languages/csharp", "languages")]
+    [InlineData("/learn/engines", "engines")]
+    [InlineData("/learn/graphics", "graphics")]
+    [InlineData("/learn/math", "math")]
+    [InlineData("/learn/architecture", "architecture")]
+    [InlineData("/build/mechanics", "mechanics")]
+    [InlineData("/build/blueprints", "blueprints")]
+    [InlineData("/build/demos", "demos")]
+    [InlineData("/build/sandbox", "sandbox")]
+    [InlineData("/resources/forge", "forge")]
+    [InlineData("/resources/snippets", "snippets")]
+    [InlineData("/resources/patterns", "patterns")]
+    [InlineData("/resources/debugging", "debugging")]
+    [InlineData("/personal/bookmarks", "bookmarks")]
+    [InlineData("/personal/recent", "recent")]
+    [InlineData("/account", "account")]
+    [InlineData("/search", "search")]
+    public async Task AllScreens_RenderUniqueSceneBackdrop_SpinningChalice_AndXCloseButton(string route, string expectedScene)
+    {
+        using var client = factory.CreateClient();
+        var html = await client.GetStringAsync(route);
+
+        Assert.Contains($"data-scene=\"{expectedScene}\"", html);
+        Assert.Contains("grail-scene-backdrop", html);
+        Assert.Contains("grail-chalice-3d", html);
+        Assert.Contains("grail-pixel-logo-spin", html);
+        Assert.DoesNotContain("<span>ESC</span>", html);
+    }
 }

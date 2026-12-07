@@ -334,10 +334,120 @@ a:hover {
    ========================================================================== */
 
 .grail-shell {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
+}
+
+/* Unique per-scene thematic background illustrations (palette-locked) */
+.grail-scene-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.grail-scene-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.72;
+  background: radial-gradient(circle at 82% 18%, rgba(197, 164, 93, 0.08), transparent 48%);
+}
+
+html.light .grail-scene-glow {
+  background: radial-gradient(circle at 82% 18%, rgba(154, 114, 34, 0.08), transparent 48%);
+}
+
+.grail-scene-backdrop[data-scene="languages"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="snippets"] .grail-scene-glow {
+  background:
+    radial-gradient(circle at 84% 16%, rgba(197, 164, 93, 0.09), transparent 44%),
+    radial-gradient(circle at 16% 78%, rgba(125, 180, 240, 0.045), transparent 42%);
+}
+
+.grail-scene-backdrop[data-scene="engines"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="blueprints"] .grail-scene-glow {
+  background:
+    radial-gradient(circle at 75% 25%, rgba(197, 164, 93, 0.09), transparent 50%),
+    radial-gradient(circle at 18% 82%, rgba(197, 164, 93, 0.04), transparent 40%);
+}
+
+.grail-scene-backdrop[data-scene="mechanics"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="demos"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="sandbox"] .grail-scene-glow {
+  background:
+    radial-gradient(circle at 78% 22%, rgba(92, 196, 143, 0.05), transparent 44%),
+    radial-gradient(circle at 22% 76%, rgba(197, 164, 93, 0.07), transparent 44%);
+}
+
+.grail-scene-backdrop[data-scene="graphics"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="math"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="architecture"] .grail-scene-glow {
+  background:
+    radial-gradient(circle at 80% 24%, rgba(158, 197, 255, 0.05), transparent 45%),
+    radial-gradient(circle at 20% 74%, rgba(197, 164, 93, 0.06), transparent 44%);
+}
+
+.grail-scene-backdrop[data-scene="forge"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="patterns"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="debugging"] .grail-scene-glow {
+  background:
+    radial-gradient(circle at 78% 20%, rgba(223, 179, 94, 0.085), transparent 46%),
+    radial-gradient(circle at 18% 80%, rgba(197, 164, 93, 0.045), transparent 40%);
+}
+
+.grail-scene-backdrop[data-scene="bookmarks"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="recent"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="account"] .grail-scene-glow,
+.grail-scene-backdrop[data-scene="search"] .grail-scene-glow {
+  background:
+    radial-gradient(circle at 80% 18%, rgba(197, 164, 93, 0.08), transparent 44%),
+    radial-gradient(circle at 16% 80%, rgba(197, 164, 93, 0.04), transparent 40%);
+}
+
+.grail-scene-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.16;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 45%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 92% at 50% 45%, #000 55%, transparent 100%);
+}
+
+html.light .grail-scene-svg {
+  opacity: 0.13;
+}
+
+.grail-sc-stroke {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.grail-sc-accent {
+  stroke: var(--accent);
+}
+
+.grail-sc-code {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.grail-sc-text {
+  fill: var(--text-muted);
+}
+
+.grail-sc-text-accent {
+  fill: var(--accent);
 }
 
 /* Always-available slide-in retro pixel navigation drawer */
@@ -397,9 +507,15 @@ a:hover {
   position: absolute;
   top: var(--space-3);
   left: var(--space-3);
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  justify-content: center;
   font-family: var(--font-pixel-ui);
-  font-size: 0.72rem;
-  gap: 5px;
+  font-size: 0.9rem;
+  line-height: 1;
 }
 
 .grail-pixel-emblem-link {
@@ -449,25 +565,75 @@ a:hover {
 .grail-pixel-logo-spin {
   position: relative;
   z-index: 1;
-  display: inline-block;
-  font-family: var(--font-pixel);
-  font-size: 2.05rem;
-  line-height: 1;
-  color: var(--accent);
-  text-shadow: 3px 3px 0 var(--pixel-shadow);
-  animation: grail-pixel-spin 8s linear infinite;
+  width: 58px;
+  height: 58px;
+  animation: grail-pixel-spin 7.5s linear infinite;
   transform-origin: center center;
   transform-style: preserve-3d;
-  backface-visibility: visible;
   user-select: none;
+}
+
+.grail-chalice-3d {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.grail-chalice-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  backface-visibility: visible;
+}
+
+.grail-chalice-layer.layer-z-back {
+  transform: translateZ(-4px);
+  filter: brightness(0.65);
+}
+
+.grail-chalice-layer.layer-z-mid-back {
+  transform: translateZ(-2px);
+  filter: brightness(0.8);
+}
+
+.grail-chalice-layer.layer-z-core {
+  transform: translateZ(0px);
+}
+
+.grail-chalice-layer.layer-z-mid-front {
+  transform: translateZ(2px);
+  filter: brightness(0.92);
+}
+
+.grail-chalice-layer.layer-z-front {
+  transform: translateZ(4px);
+}
+
+.grail-chalice-layer.layer-cross {
+  transform: rotateY(90deg);
+  filter: brightness(0.82);
+}
+
+.grail-ch-body {
+  fill: var(--accent);
+}
+
+.grail-ch-shade {
+  fill: var(--pixel-shadow);
+  opacity: 0.38;
+}
+
+.grail-ch-shine {
+  fill: var(--accent-hover);
 }
 
 @keyframes grail-pixel-spin {
   from {
-    transform: rotateY(0deg);
+    transform: rotateX(10deg) rotateY(0deg);
   }
   to {
-    transform: rotateY(360deg);
+    transform: rotateX(10deg) rotateY(360deg);
   }
 }
 
@@ -750,6 +916,8 @@ a:hover {
 /* ---- Main column, header navigation & Framer minimal top bar ---- */
 
 .grail-main-wrap {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   width: 100%;
   flex: 1;
