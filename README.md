@@ -1,6 +1,6 @@
 # THE GRAIL
 
-**THE GRAIL** is an interactive game development encyclopedia, multi-engine cheatsheet, visual scene architecture viewer, 60Hz playable mechanic sandbox, and downloadable starter project repository built with **C#**, **ASP.NET Core Blazor Web App (.NET 10 LTS)**, **Entity Framework Core**, and **SQLite (WAL + FTS5)**.
+**THE GRAIL** is an interactive game development encyclopedia, multi-engine cheatsheet, visual scene architecture viewer, 60Hz playable mechanic sandbox, and downloadable starter project repository built with **C#**, **ASP.NET Core Blazor Web App (.NET 10 LTS)**, **Entity Framework Core**, and **Supabase PostgreSQL** (with **SQLite WAL + FTS5** fallback for offline local development and tests).
 
 > *"Everything you need to build a game, in one place."*
 
@@ -60,7 +60,25 @@ dotnet test
 dotnet run --project src/Grail.Web
 ```
 
-On first launch, `GrailDbInitializer` automatically applies EF Core SQLite migrations, seeds the knowledge base into `grail.db`, and builds the `GlobalSearchFts` virtual table.
+On first launch without `DATABASE_URL`, `GrailDbInitializer` automatically applies EF Core SQLite migrations, seeds the knowledge base into `grail.db`, and builds the `GlobalSearchFts` virtual table.
+
+---
+
+## Supabase PostgreSQL & Live Deployment
+
+1. **Database Schema & RLS:**
+   - The full idempotent PostgreSQL schema, GIN full-text index (`SearchDocuments`), foreign-key relationships (`MechanicImplementations -> Mechanics`, `Bookmarks -> BookmarkCollections`), and Row Level Security (`ENABLE ROW LEVEL SECURITY` + `anon`/`authenticated` policies) are defined in [supabase/001_schema_and_rls.sql](supabase/001_schema_and_rls.sql).
+   - When `DATABASE_URL` points to PostgreSQL, `GrailDbInitializer` also ensures the schema, RLS policies, seed data, and PostgreSQL full-text search index are ready on startup (using `DIRECT_URL` when provided).
+2. **Environment Variables (never commit `.env` or secret keys):**
+   - Copy `.env.example` to `.env` or configure these variables in your hosting provider:
+     - `DATABASE_URL`: Supabase transaction-mode pooler (`port 6543`, `?pgbouncer=true`)
+     - `DIRECT_URL`: Supabase session-mode pooler (`port 5432`) for schema bootstrap
+     - `SUPABASE_URL`: Your Supabase project URL
+     - `SUPABASE_PUBLISHABLE_KEY`: Public publishable/anon key (used by `/account` for Supabase Auth; never place `SUPABASE_SECRET_KEY` in the app)
+3. **Render Deployment (Blazor Interactive Server via Docker):**
+   - A Render Blueprint [render.yaml](render.yaml) and multi-stage [Dockerfile](Dockerfile) are included at the repository root (`region: singapore`, `PORT=10000`, `ForwardedHeaders` configured for TLS-terminating reverse proxies & WebSockets/SignalR, and SignalR `ReconnectModal` enabled).
+   - In Render, choose **New → Blueprint** (or **New → Web Service** with Docker), connect the GitHub repo, and supply the secret env vars (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_PUBLISHABLE_KEY`).
+   - Health check endpoint: `GET /api/health` verifies live database connectivity.
 
 ---
 

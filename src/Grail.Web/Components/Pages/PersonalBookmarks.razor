@@ -1,54 +1,337 @@
 @page "/personal/bookmarks"
+@rendermode InteractiveServer
 @inject IPersonalizationRepository Personalization
-@inject NavigationManager Nav
+@inject IGrailUserContext UserContext
 
-<PageTitle>THE GRAIL — Bookmarks</PageTitle>
+<PageTitle>THE GRAIL — Bookmarks &amp; Collections</PageTitle>
 
 <Breadcrumbs Items="@([("Bookmarks", null)])" />
 
 <div class="grail-page-header">
     <div>
-        <h1 class="grail-page-title">Bookmarks</h1>
-        <p class="grail-page-subtitle">Saved documentation, mechanics, scene blueprints, and interactive demos stored in SQLite.</p>
+        <div class="grail-section-num">Personal workspace · Full CRUD</div>
+        <h1 class="grail-page-title">Bookmarks &amp; Collections</h1>
+        <p class="grail-page-subtitle">
+            Organize saved documentation, mechanics, scene blueprints, custom links, and study notes in your persistent workspace
+            @if (_currentUser.IsAuthenticated && !string.IsNullOrWhiteSpace(_currentUser.Email))
+            {
+                <span>(signed in as <strong>@_currentUser.Email</strong>).</span>
+            }
+            else
+            {
+                <span>(Guest workspace — <a href="/account" class="grail-inline-link">sign in</a> to sync your personal library).</span>
+            }
+        </p>
+    </div>
+    <div class="grail-header-actions">
+        <button type="button"
+                class="grail-btn grail-btn-primary grail-btn-sm"
+                @onclick="ToggleCreateBookmarkForm"
+                disabled="@_isBusy">
+            @(_showCreateBookmark ? "Close Bookmark Form" : "+ New Bookmark")
+        </button>
+        <button type="button"
+                class="grail-btn grail-btn-sm"
+                @onclick="ToggleCreateCollectionForm"
+                disabled="@_isBusy">
+            @(_showCreateCollection ? "Close Collection Form" : "+ New Collection")
+        </button>
     </div>
 </div>
 
-@if (_bookmarks.Count == 0)
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
 {
-    <StatePanel Title="No Bookmarks Yet" Message="Browse the Codex or Mechanics Library and click ☆ Bookmark to save items here.">
-        <a href="/build/mechanics" class="grail-btn grail-btn-primary">Browse Mechanics</a>
+    <div class="grail-alert grail-alert-error" role="alert">
+        <span>@_errorMessage</span>
+        <button type="button" class="grail-btn grail-btn-sm" @onclick="() => _errorMessage = null">Dismiss</button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(_statusMessage))
+{
+    <div class="grail-alert grail-alert-success" role="status" aria-live="polite">
+        <span>@_statusMessage</span>
+        <button type="button" class="grail-btn grail-btn-sm" @onclick="() => _statusMessage = null">Dismiss</button>
+    </div>
+}
+
+@if (_showCreateCollection)
+{
+    <section class="grail-section">
+        <div class="grail-panel">
+            <div class="grail-section-header">
+                <div>
+                    <div class="grail-section-num">Collection</div>
+                    <h2 class="grail-section-title">Create Bookmark Collection</h2>
+                </div>
+            </div>
+            <EditForm Model="_collectionForm" OnValidSubmit="CreateCollectionAsync" FormName="create-collection-form">
+                <DataAnnotationsValidator />
+                <div class="grail-form-grid">
+                    <label class="grail-field">
+                        <span>Collection Name *</span>
+                        <InputText class="grail-input" @bind-Value="_collectionForm.Name" placeholder="e.g. Godot Physics Study" />
+                        <ValidationMessage For="() => _collectionForm.Name" />
+                    </label>
+                    <label class="grail-field">
+                        <span>Tag Color</span>
+                        <InputSelect class="grail-select" @bind-Value="_collectionForm.ColorTag">
+                            <option value="gold">Gold</option>
+                            <option value="emerald">Emerald</option>
+                            <option value="sky">Sky</option>
+                            <option value="amber">Amber</option>
+                        </InputSelect>
+                    </label>
+                </div>
+                <label class="grail-field grail-field-block">
+                    <span>Description</span>
+                    <InputText class="grail-input" @bind-Value="_collectionForm.Description" placeholder="Optional notes about what belongs in this collection" />
+                    <ValidationMessage For="() => _collectionForm.Description" />
+                </label>
+                <div class="grail-btn-row">
+                    <button type="submit" class="grail-btn grail-btn-primary grail-btn-sm" disabled="@_isBusy">
+                        @(_isBusy ? "Saving..." : "Save Collection")
+                    </button>
+                    <button type="button" class="grail-btn grail-btn-sm" @onclick="() => _showCreateCollection = false" disabled="@_isBusy">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+    </section>
+}
+
+@if (_showCreateBookmark)
+{
+    <section class="grail-section">
+        <div class="grail-panel">
+            <div class="grail-section-header">
+                <div>
+                    <div class="grail-section-num">Create entry</div>
+                    <h2 class="grail-section-title">Add Custom Bookmark</h2>
+                </div>
+            </div>
+            <EditForm Model="_createForm" OnValidSubmit="CreateBookmarkAsync" FormName="create-bookmark-form">
+                <DataAnnotationsValidator />
+                <div class="grail-form-grid">
+                    <label class="grail-field">
+                        <span>Title *</span>
+                        <InputText class="grail-input" @bind-Value="_createForm.Title" placeholder="e.g. Godot CharacterBody2D Reference" />
+                        <ValidationMessage For="() => _createForm.Title" />
+                    </label>
+                    <label class="grail-field">
+                        <span>URL or App Path *</span>
+                        <InputText class="grail-input" @bind-Value="_createForm.Url" placeholder="/build/mechanics/2d-platformer-movement or https://..." />
+                        <ValidationMessage For="() => _createForm.Url" />
+                    </label>
+                    <label class="grail-field">
+                        <span>Category / Kind</span>
+                        <InputSelect class="grail-select" @bind-Value="_createForm.EntityKind">
+                            @foreach (var kind in Enum.GetValues<EntityKind>())
+                            {
+                                <option value="@kind">@kind</option>
+                            }
+                        </InputSelect>
+                    </label>
+                    <label class="grail-field">
+                        <span>Collection</span>
+                        <InputSelect class="grail-select" @bind-Value="_createForm.CollectionId">
+                            <option value="">Uncategorized</option>
+                            @foreach (var col in _collections)
+                            {
+                                <option value="@col.Id">@col.Name</option>
+                            }
+                        </InputSelect>
+                    </label>
+                </div>
+                <label class="grail-field grail-field-block">
+                    <span>Subtitle</span>
+                    <InputText class="grail-input" @bind-Value="_createForm.Subtitle" placeholder="Short summary or source" />
+                    <ValidationMessage For="() => _createForm.Subtitle" />
+                </label>
+                <label class="grail-field grail-field-block">
+                    <span>Personal Study Notes</span>
+                    <InputTextArea class="grail-input grail-textarea" rows="3" @bind-Value="_createForm.Notes" placeholder="Key takeaways, tuning values, or reminder notes..." />
+                    <ValidationMessage For="() => _createForm.Notes" />
+                </label>
+                <div class="grail-btn-row">
+                    <button type="submit" class="grail-btn grail-btn-primary grail-btn-sm" disabled="@_isBusy">
+                        @(_isBusy ? "Saving..." : "Save Bookmark")
+                    </button>
+                    <button type="button" class="grail-btn grail-btn-sm" @onclick="() => _showCreateBookmark = false" disabled="@_isBusy">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+    </section>
+}
+
+<!-- Filter Bar & Collections Chips -->
+<div class="grail-filter-bar">
+    <input class="grail-input grail-input-grow"
+           type="search"
+           placeholder="Filter bookmarks by title, subtitle, or notes..."
+           aria-label="Filter bookmarks"
+           @bind="_searchFilter"
+           @bind:event="oninput" />
+    @if (_isBusy && !_isInitialLoading)
+    {
+        <LoadingIndicator Compact="true" Message="Syncing..." />
+    }
+</div>
+
+<div class="grail-chip-bar" role="group" aria-label="Filter by collection">
+    <span class="grail-chip-group-label">Collections:</span>
+    <button type="button"
+            class="grail-chip @(_selectedCollectionFilter == null ? "active" : "")"
+            @onclick="() => _selectedCollectionFilter = null">
+        All (@_bookmarks.Count)
+    </button>
+    <button type="button"
+            class="grail-chip @(_selectedCollectionFilter == -1 ? "active" : "")"
+            @onclick="() => _selectedCollectionFilter = -1">
+        Uncategorized (@_bookmarks.Count(b => b.CollectionId is null))
+    </button>
+    @foreach (var col in _collections)
+    {
+        var count = _bookmarks.Count(b => b.CollectionId == col.Id);
+        <span class="grail-chip-group-item">
+            <button type="button"
+                    class="grail-chip @(_selectedCollectionFilter == col.Id ? "active" : "")"
+                    @onclick="() => _selectedCollectionFilter = col.Id">
+                @col.Name (@count)
+            </button>
+            <button type="button"
+                    class="grail-chip-del"
+                    title="@($"Delete collection {col.Name}")"
+                    aria-label="@($"Delete collection {col.Name}")"
+                    disabled="@_isBusy"
+                    @onclick="() => DeleteCollectionAsync(col.Id)">
+                ✕
+            </button>
+        </span>
+    }
+</div>
+
+@if (_isInitialLoading)
+{
+    <LoadingIndicator Message="Loading your bookmarks and collections..." />
+}
+else if (FilteredBookmarks.Count == 0)
+{
+    <StatePanel Title="@(_bookmarks.Count == 0 ? "No Bookmarks Yet" : "No Matching Bookmarks")"
+                Message="@(_bookmarks.Count == 0 ? "Click '+ New Bookmark' above, or browse the Codex and Mechanics Library to save entries here." : "Try clearing your search filter or switching to All collections.")">
+        <div class="grail-btn-row">
+            <button type="button" class="grail-btn grail-btn-primary" @onclick="ToggleCreateBookmarkForm">+ New Bookmark</button>
+            <a href="/build/mechanics" class="grail-btn">Browse Mechanics</a>
+        </div>
     </StatePanel>
 }
 else
 {
     <div class="grail-framer-grid">
-        @foreach (var b in _bookmarks)
+        @foreach (var b in FilteredBookmarks)
         {
             var isExternal = b.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase);
+            var isEditing = _editingBookmarkId == b.Id;
+
             <div class="grail-cell grail-cell-interactive">
                 <div class="grail-card-head">
-                    <span class="grail-badge grail-badge-gold">@b.EntityKind</span>
-                    <form method="post" @formname="@($"remove-bm-{b.Id}")" @onsubmit="() => RemoveAsync(b.Id)">
-                        <AntiforgeryToken />
-                        <button type="submit" class="grail-btn grail-btn-sm">Remove</button>
-                    </form>
+                    <div class="grail-badges">
+                        <span class="grail-badge grail-badge-gold">@b.EntityKind</span>
+                        @if (b.Collection is not null)
+                        {
+                            <span class="grail-badge">@b.Collection.Name</span>
+                        }
+                    </div>
+                    <div class="grail-btn-row">
+                        <button type="button"
+                                class="grail-btn grail-btn-sm"
+                                disabled="@_isBusy"
+                                @onclick="() => StartEditBookmark(b)">
+                            @(isEditing ? "Editing" : "Edit")
+                        </button>
+                        <button type="button"
+                                class="grail-btn grail-btn-sm"
+                                disabled="@_isBusy"
+                                @onclick="() => RemoveAsync(b.Id)">
+                            @(_removingId == b.Id ? "Removing..." : "Remove")
+                        </button>
+                    </div>
                 </div>
-                <span class="grail-icon-tile" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                </span>
-                <h2 class="grail-card-title">
-                    <a href="@b.Url"
-                       class="grail-card-link"
-                       target="@(isExternal ? "_blank" : null)"
-                       rel="@(isExternal ? "noopener noreferrer" : null)">@b.Title</a>
-                </h2>
-                <p class="grail-card-desc">@b.Subtitle</p>
-                <div class="grail-res-meta-row">
-                    <a href="@b.Url"
-                       class="grail-ext-link"
-                       target="@(isExternal ? "_blank" : null)"
-                       rel="@(isExternal ? "noopener noreferrer" : null)">@(isExternal ? "Open external" : "Open entry") <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-                </div>
+
+                @if (isEditing)
+                {
+                    <EditForm Model="_editForm" OnValidSubmit="SaveBookmarkEditAsync" FormName="@($"edit-bm-{b.Id}")">
+                        <DataAnnotationsValidator />
+                        <div class="grail-stack">
+                            <label class="grail-field">
+                                <span>Title *</span>
+                                <InputText class="grail-input" @bind-Value="_editForm.Title" />
+                                <ValidationMessage For="() => _editForm.Title" />
+                            </label>
+                            <label class="grail-field">
+                                <span>URL *</span>
+                                <InputText class="grail-input" @bind-Value="_editForm.Url" />
+                                <ValidationMessage For="() => _editForm.Url" />
+                            </label>
+                            <label class="grail-field">
+                                <span>Collection</span>
+                                <InputSelect class="grail-select" @bind-Value="_editForm.CollectionId">
+                                    <option value="">Uncategorized</option>
+                                    @foreach (var col in _collections)
+                                    {
+                                        <option value="@col.Id">@col.Name</option>
+                                    }
+                                </InputSelect>
+                            </label>
+                            <label class="grail-field">
+                                <span>Subtitle</span>
+                                <InputText class="grail-input" @bind-Value="_editForm.Subtitle" />
+                                <ValidationMessage For="() => _editForm.Subtitle" />
+                            </label>
+                            <label class="grail-field">
+                                <span>Notes</span>
+                                <InputTextArea class="grail-input grail-textarea" rows="3" @bind-Value="_editForm.Notes" />
+                                <ValidationMessage For="() => _editForm.Notes" />
+                            </label>
+                            <div class="grail-btn-row">
+                                <button type="submit" class="grail-btn grail-btn-primary grail-btn-sm" disabled="@_isBusy">
+                                    @(_isBusy ? "Saving..." : "Update")
+                                </button>
+                                <button type="button" class="grail-btn grail-btn-sm" @onclick="CancelEditBookmark" disabled="@_isBusy">Cancel</button>
+                            </div>
+                        </div>
+                    </EditForm>
+                }
+                else
+                {
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                    </span>
+                    <h2 class="grail-card-title">
+                        <a href="@b.Url"
+                           class="grail-card-link"
+                           target="@(isExternal ? "_blank" : null)"
+                           rel="@(isExternal ? "noopener noreferrer" : null)">@b.Title</a>
+                    </h2>
+                    @if (!string.IsNullOrWhiteSpace(b.Subtitle))
+                    {
+                        <p class="grail-card-desc">@b.Subtitle</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(b.Notes))
+                    {
+                        <div class="grail-bookmark-notes">
+                            <strong>Notes:</strong> @b.Notes
+                        </div>
+                    }
+                    <div class="grail-res-meta-row">
+                        <a href="@b.Url"
+                           class="grail-ext-link"
+                           target="@(isExternal ? "_blank" : null)"
+                           rel="@(isExternal ? "noopener noreferrer" : null)">
+                            @(isExternal ? "Open external" : "Open entry")
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </a>
+                    </div>
+                }
             </div>
         }
     </div>
@@ -56,15 +339,267 @@ else
 
 @code {
     private IReadOnlyList<Bookmark> _bookmarks = [];
+    private IReadOnlyList<BookmarkCollection> _collections = [];
+    private GrailUserInfo _currentUser = GrailUserInfo.Guest;
+
+    private bool _isInitialLoading = true;
+    private bool _isBusy;
+    private int? _removingId;
+    private string? _errorMessage;
+    private string? _statusMessage;
+
+    private bool _showCreateBookmark;
+    private bool _showCreateCollection;
+    private int? _editingBookmarkId;
+    private int? _selectedCollectionFilter;
+    private string _searchFilter = string.Empty;
+
+    private BookmarkFormModel _createForm = new();
+    private BookmarkFormModel _editForm = new();
+    private CollectionFormModel _collectionForm = new();
+
+    private IReadOnlyList<Bookmark> FilteredBookmarks => _bookmarks
+        .Where(b => _selectedCollectionFilter switch
+        {
+            null => true,
+            -1 => b.CollectionId is null,
+            var id => b.CollectionId == id
+        })
+        .Where(b => string.IsNullOrWhiteSpace(_searchFilter) ||
+                    b.Title.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
+                    b.Subtitle.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
+                    b.Notes.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
+        .ToList();
 
     protected override async Task OnInitializedAsync()
     {
+        try
+        {
+            _currentUser = await UserContext.GetCurrentUserAsync();
+            await LoadWorkspaceAsync();
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Unable to load bookmarks right now. Please refresh and try again.";
+        }
+        finally
+        {
+            _isInitialLoading = false;
+        }
+    }
+
+    private async Task LoadWorkspaceAsync()
+    {
+        _collections = await Personalization.GetCollectionsAsync();
         _bookmarks = await Personalization.GetBookmarksAsync();
+    }
+
+    private void ToggleCreateBookmarkForm()
+    {
+        _showCreateBookmark = !_showCreateBookmark;
+        _showCreateCollection = false;
+        _errorMessage = null;
+    }
+
+    private void ToggleCreateCollectionForm()
+    {
+        _showCreateCollection = !_showCreateCollection;
+        _showCreateBookmark = false;
+        _errorMessage = null;
+    }
+
+    private async Task CreateCollectionAsync()
+    {
+        if (_isBusy) return;
+        _isBusy = true;
+        _errorMessage = null;
+        _statusMessage = null;
+
+        try
+        {
+            var created = await Personalization.CreateCollectionAsync(new BookmarkCollection
+            {
+                Name = _collectionForm.Name,
+                Description = _collectionForm.Description,
+                ColorTag = _collectionForm.ColorTag
+            });
+
+            _collectionForm = new CollectionFormModel();
+            _showCreateCollection = false;
+            await LoadWorkspaceAsync();
+            _selectedCollectionFilter = created.Id;
+            _statusMessage = $"Created collection '{created.Name}'.";
+        }
+        catch (InvalidOperationException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Could not create the collection. Please try again.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task DeleteCollectionAsync(int id)
+    {
+        if (_isBusy) return;
+        _isBusy = true;
+        _errorMessage = null;
+        _statusMessage = null;
+
+        try
+        {
+            var deleted = await Personalization.DeleteCollectionAsync(id);
+            if (_selectedCollectionFilter == id)
+                _selectedCollectionFilter = null;
+
+            await LoadWorkspaceAsync();
+            _statusMessage = deleted ? "Collection deleted (bookmarks kept as Uncategorized)." : "Collection was already removed.";
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Could not delete the collection. Please try again.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task CreateBookmarkAsync()
+    {
+        if (_isBusy) return;
+        _isBusy = true;
+        _errorMessage = null;
+        _statusMessage = null;
+
+        try
+        {
+            var created = await Personalization.CreateBookmarkAsync(new Bookmark
+            {
+                Title = _createForm.Title,
+                Url = _createForm.Url,
+                EntityKind = _createForm.EntityKind,
+                Subtitle = _createForm.Subtitle,
+                Notes = _createForm.Notes,
+                CollectionId = _createForm.CollectionId
+            });
+
+            _createForm = new BookmarkFormModel();
+            _showCreateBookmark = false;
+            await LoadWorkspaceAsync();
+            _statusMessage = $"Saved bookmark '{created.Title}'.";
+        }
+        catch (ArgumentException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Could not save the bookmark. Please verify your inputs and try again.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private void StartEditBookmark(Bookmark b)
+    {
+        _editingBookmarkId = b.Id;
+        _editForm = new BookmarkFormModel
+        {
+            Title = b.Title,
+            Url = b.Url,
+            EntityKind = b.EntityKind,
+            Subtitle = b.Subtitle,
+            Notes = b.Notes,
+            CollectionId = b.CollectionId
+        };
+        _errorMessage = null;
+        _statusMessage = null;
+    }
+
+    private void CancelEditBookmark()
+    {
+        _editingBookmarkId = null;
+        _editForm = new BookmarkFormModel();
+    }
+
+    private async Task SaveBookmarkEditAsync()
+    {
+        if (_isBusy || _editingBookmarkId is null) return;
+        _isBusy = true;
+        _errorMessage = null;
+        _statusMessage = null;
+
+        try
+        {
+            var updated = await Personalization.UpdateBookmarkAsync(new Bookmark
+            {
+                Id = _editingBookmarkId.Value,
+                Title = _editForm.Title,
+                Url = _editForm.Url,
+                EntityKind = _editForm.EntityKind,
+                Subtitle = _editForm.Subtitle,
+                Notes = _editForm.Notes,
+                CollectionId = _editForm.CollectionId
+            });
+
+            if (updated is null)
+            {
+                _errorMessage = "This bookmark no longer exists.";
+            }
+            else
+            {
+                _statusMessage = $"Updated '{updated.Title}'.";
+            }
+
+            _editingBookmarkId = null;
+            await LoadWorkspaceAsync();
+        }
+        catch (ArgumentException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Could not update the bookmark. Please try again.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
     }
 
     private async Task RemoveAsync(int id)
     {
-        await Personalization.RemoveBookmarkAsync(id);
-        _bookmarks = await Personalization.GetBookmarksAsync();
+        if (_isBusy) return;
+        _isBusy = true;
+        _removingId = id;
+        _errorMessage = null;
+        _statusMessage = null;
+
+        try
+        {
+            await Personalization.RemoveBookmarkAsync(id);
+            if (_editingBookmarkId == id)
+                _editingBookmarkId = null;
+            await LoadWorkspaceAsync();
+            _statusMessage = "Bookmark removed.";
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Could not remove the bookmark right now.";
+        }
+        finally
+        {
+            _removingId = null;
+            _isBusy = false;
+        }
     }
 }

@@ -23,34 +23,93 @@ namespace Grail.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("CollectionId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("CreatedUtc")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("EntityKind")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OwnerKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Slug")
                         .IsRequired()
+                        .HasMaxLength(120)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Subtitle")
                         .IsRequired()
+                        .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedUtc")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Url")
                         .IsRequired()
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EntityKind", "Slug")
+                    b.HasIndex("CollectionId");
+
+                    b.HasIndex("OwnerKey", "EntityKind", "Slug")
                         .IsUnique();
 
                     b.ToTable("Bookmarks");
+                });
+
+            modelBuilder.Entity("Grail.Core.Entities.BookmarkCollection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ColorTag")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OwnerKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerKey", "Name")
+                        .IsUnique();
+
+                    b.ToTable("BookmarkCollections");
                 });
 
             modelBuilder.Entity("Grail.Core.Entities.CodeSnippet", b =>
@@ -65,6 +124,9 @@ namespace Grail.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("CodeRaw")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedUtc")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
@@ -82,8 +144,16 @@ namespace Grail.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsUserCreated")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Language")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("OwnerKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("SetupNotes")
                         .IsRequired()
@@ -99,6 +169,9 @@ namespace Grail.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedUtc")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -424,6 +497,11 @@ namespace Grail.Infrastructure.Persistence.Migrations
                     b.Property<int>("EntityKind")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("OwnerKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -441,7 +519,7 @@ namespace Grail.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EntityKind", "Slug")
+                    b.HasIndex("OwnerKey", "EntityKind", "Slug")
                         .IsUnique();
 
                     b.ToTable("RecentlyViewed");
@@ -496,6 +574,16 @@ namespace Grail.Infrastructure.Persistence.Migrations
                     b.ToTable("SceneBlueprints");
                 });
 
+            modelBuilder.Entity("Grail.Core.Entities.Bookmark", b =>
+                {
+                    b.HasOne("Grail.Core.Entities.BookmarkCollection", "Collection")
+                        .WithMany("Bookmarks")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Collection");
+                });
+
             modelBuilder.Entity("Grail.Core.Entities.MechanicImplementation", b =>
                 {
                     b.HasOne("Grail.Core.Entities.Mechanic", "Mechanic")
@@ -505,6 +593,11 @@ namespace Grail.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Mechanic");
+                });
+
+            modelBuilder.Entity("Grail.Core.Entities.BookmarkCollection", b =>
+                {
+                    b.Navigation("Bookmarks");
                 });
 
             modelBuilder.Entity("Grail.Core.Entities.Mechanic", b =>

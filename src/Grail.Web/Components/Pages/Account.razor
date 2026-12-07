@@ -1,0 +1,220 @@
+@page "/account"
+@rendermode InteractiveServer
+@inject IGrailUserContext UserContext
+@inject ISupabaseAuthService SupabaseAuth
+@inject IGrailDatabaseInfo DbInfo
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<PageTitle>THE GRAIL — Account &amp; Workspace Sync</PageTitle>
+
+<Breadcrumbs Items="@([("Account & Sync", null)])" />
+
+<div class="grail-page-header">
+    <div>
+        <div class="grail-section-num">Personal · Supabase Auth</div>
+        <h1 class="grail-page-title">Account &amp; Workspace Sync</h1>
+        <p class="grail-page-subtitle">
+            Sign in with Supabase Auth to isolate your bookmarks, collections, reading history, and custom code snippets to your account.
+        </p>
+    </div>
+    <div class="grail-badges">
+        <span class="grail-badge grail-badge-gold">@DbInfo.ProviderDisplayName</span>
+        <span class="grail-badge @(SupabaseAuth.IsConfigured ? "grail-badge-success" : "grail-badge-warn")">
+            @(SupabaseAuth.IsConfigured ? "Supabase Auth Connected" : "Guest Workspace Mode")
+        </span>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="grail-alert grail-alert-error" role="alert">
+        <span>@_errorMessage</span>
+        <button type="button" class="grail-btn grail-btn-sm" @onclick="() => _errorMessage = null">Dismiss</button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(_statusMessage))
+{
+    <div class="grail-alert grail-alert-success" role="status" aria-live="polite">
+        <span>@_statusMessage</span>
+        <button type="button" class="grail-btn grail-btn-sm" @onclick="() => _statusMessage = null">Dismiss</button>
+    </div>
+}
+
+@if (_isLoading)
+{
+    <LoadingIndicator Message="Checking session status..." />
+}
+else if (_currentUser.IsAuthenticated)
+{
+    <section class="grail-section">
+        <div class="grail-panel">
+            <div class="grail-section-num">Active session</div>
+            <h2 class="grail-section-title">@_currentUser.Email</h2>
+            <p class="grail-card-desc">
+                Your bookmarks, collections, recently viewed trail, and custom snippets are scoped to your authenticated Supabase user ID:
+                <code class="grail-glossary-code">@_currentUser.OwnerKey</code>
+            </p>
+            <div class="grail-btn-row">
+                <a href="/personal/bookmarks" class="grail-btn grail-btn-primary">Open Bookmarks</a>
+                <a href="/resources/snippets" class="grail-btn">Open Code Snippets</a>
+                <button type="button" class="grail-btn" disabled="@_isBusy" @onclick="SignOutAsync">
+                    @(_isBusy ? "Signing out..." : "Sign Out")
+                </button>
+            </div>
+        </div>
+    </section>
+}
+else if (!SupabaseAuth.IsConfigured)
+{
+    <StatePanel Title="Guest Workspace Active"
+                Message="Supabase Auth credentials (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) are not configured in this environment. You can still create, edit, and delete bookmarks, collections, and custom snippets in the shared Guest workspace.">
+        <div class="grail-btn-row">
+            <a href="/personal/bookmarks" class="grail-btn grail-btn-primary">Manage Bookmarks</a>
+            <a href="/resources/snippets" class="grail-btn">Manage Custom Snippets</a>
+        </div>
+    </StatePanel>
+}
+else
+{
+    <section class="grail-section">
+        <div class="grail-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button"
+                    role="tab"
+                    class="grail-tab @(_isSignUp ? "" : "active")"
+                    aria-selected="@(!_isSignUp ? "true" : "false")"
+                    @onclick="() => SwitchMode(false)">
+                Sign In
+            </button>
+            <button type="button"
+                    role="tab"
+                    class="grail-tab @(_isSignUp ? "active" : "")"
+                    aria-selected="@(_isSignUp ? "true" : "false")"
+                    @onclick="() => SwitchMode(true)">
+                Create Account
+            </button>
+        </div>
+
+        <div class="grail-panel">
+            <h2 class="grail-section-title">@(_isSignUp ? "Create a Supabase Account" : "Sign In to The Grail")</h2>
+            <p class="grail-card-desc">
+                Uses Supabase Auth via the public publishable key and stores an HttpOnly session cookie.
+            </p>
+            <EditForm Model="_authForm" OnValidSubmit="SubmitAuthAsync" FormName="supabase-auth-form">
+                <DataAnnotationsValidator />
+                <div class="grail-form-grid">
+                    <label class="grail-field">
+                        <span>Email Address *</span>
+                        <InputText class="grail-input" type="email" autocomplete="email" @bind-Value="_authForm.Email" placeholder="developer@example.com" />
+                        <ValidationMessage For="() => _authForm.Email" />
+                    </label>
+                    <label class="grail-field">
+                        <span>Password *</span>
+                        <InputText class="grail-input" type="password" autocomplete="@(_isSignUp ? "new-password" : "current-password")" @bind-Value="_authForm.Password" placeholder="Minimum 6 characters" />
+                        <ValidationMessage For="() => _authForm.Password" />
+                    </label>
+                </div>
+                <div class="grail-btn-row">
+                    <button type="submit" class="grail-btn grail-btn-primary" disabled="@_isBusy">
+                        @(_isBusy ? (_isSignUp ? "Creating account..." : "Signing in...") : (_isSignUp ? "Create Account" : "Sign In"))
+                    </button>
+                    <a href="/personal/bookmarks" class="grail-btn">Continue as Guest</a>
+                </div>
+            </EditForm>
+        </div>
+    </section>
+}
+
+@code {
+    private sealed record AuthApiResponse(bool Success, bool RequiresEmailConfirmation, string? Email, string? UserId, string? Error);
+
+    private GrailUserInfo _currentUser = GrailUserInfo.Guest;
+    private AuthFormModel _authForm = new();
+    private bool _isLoading = true;
+    private bool _isBusy;
+    private bool _isSignUp;
+    private string? _errorMessage;
+    private string? _statusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _currentUser = await UserContext.GetCurrentUserAsync();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void SwitchMode(bool signUp)
+    {
+        _isSignUp = signUp;
+        _errorMessage = null;
+        _statusMessage = null;
+    }
+
+    private async Task SubmitAuthAsync()
+    {
+        if (_isBusy) return;
+        _isBusy = true;
+        _errorMessage = null;
+        _statusMessage = null;
+
+        try
+        {
+            var endpoint = _isSignUp ? "/api/auth/signup" : "/api/auth/login";
+            var resp = await JS.InvokeAsync<AuthApiResponse>("grailAuth.post", endpoint, new
+            {
+                email = _authForm.Email,
+                password = _authForm.Password
+            });
+
+            if (!resp.Success)
+            {
+                _errorMessage = resp.Error ?? "Authentication failed. Please check your credentials.";
+                return;
+            }
+
+            if (resp.RequiresEmailConfirmation)
+            {
+                _statusMessage = $"Account created for {resp.Email}. Check your email inbox to confirm your address before signing in.";
+                _isSignUp = false;
+                return;
+            }
+
+            Nav.NavigateTo("/personal/bookmarks", forceLoad: true);
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Unable to complete authentication right now. Please try again.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task SignOutAsync()
+    {
+        if (_isBusy) return;
+        _isBusy = true;
+        _errorMessage = null;
+
+        try
+        {
+            await JS.InvokeAsync<AuthApiResponse>("grailAuth.post", "/api/auth/logout", new { });
+            Nav.NavigateTo("/account", forceLoad: true);
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Could not sign out right now. Please reload the page.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+}

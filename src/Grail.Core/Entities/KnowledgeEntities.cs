@@ -63,6 +63,25 @@ public sealed class CodeSnippet
     public string Description { get; set; } = string.Empty;
     public string CodeRaw { get; set; } = string.Empty;
     public string TagsCsv { get; set; } = string.Empty;
+    public bool IsUserCreated { get; set; }
+    public string OwnerKey { get; set; } = "system";
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedUtc { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>
+/// User-defined folder/collection for organizing bookmarks.
+/// </summary>
+public sealed class BookmarkCollection
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string ColorTag { get; set; } = "gold";
+    public string OwnerKey { get; set; } = "guest";
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+
+    public ICollection<Bookmark> Bookmarks { get; set; } = new List<Bookmark>();
 }
 
 public sealed class Bookmark
@@ -73,7 +92,12 @@ public sealed class Bookmark
     public string Title { get; set; } = string.Empty;
     public string Subtitle { get; set; } = string.Empty;
     public string Url { get; set; } = string.Empty;
+    public string Notes { get; set; } = string.Empty;
+    public int? CollectionId { get; set; }
+    public BookmarkCollection? Collection { get; set; }
+    public string OwnerKey { get; set; } = "guest";
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedUtc { get; set; } = DateTime.UtcNow;
 }
 
 public sealed class RecentlyViewedItem
@@ -83,5 +107,6 @@ public sealed class RecentlyViewedItem
     public string Slug { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Url { get; set; } = string.Empty;
+    public string OwnerKey { get; set; } = "guest";
     public DateTime ViewedUtc { get; set; } = DateTime.UtcNow;
 }

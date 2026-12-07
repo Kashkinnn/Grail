@@ -1,6 +1,8 @@
 using Grail.Core.Entities;
 using Grail.Core.Enums;
+using Grail.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -147,25 +149,56 @@ public static class GrailDbInitializer
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<GrailDbContext>();
+        var dbInfo = scope.ServiceProvider.GetRequiredService<IGrailDatabaseInfo>();
+        var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
         var logger = scope.ServiceProvider.GetRequiredService<ILogger<GrailDbContext>>();
 
-        logger.LogInformation("Applying EF Core SQLite migrations...");
-        await db.Database.MigrateAsync(ct);
+        GrailDbContext seedDb = db;
+        GrailDbContext? directDb = null;
 
-        await UpsertCodexArticlesAsync(db, ct);
-        await UpsertMechanicsAsync(db, ct);
-        await UpsertBlueprintsAsync(db, ct);
-        await UpsertDemonstrationsAsync(db, ct);
-        await UpsertTemplatesAsync(db, ct);
-        await UpsertSnippetsAsync(db, ct);
+        if (dbInfo.IsPostgres)
+        {
+            var settings = PostgresConnectionStringHelper.ResolveConnectionSettings(configuration);
+            if (!string.Equals(settings.DirectConnectionString, settings.RuntimeConnectionString, StringComparison.Ordinal))
+            {
+                var directOptions = new DbContextOptionsBuilder<GrailDbContext>()
+                    .UseNpgsql(settings.DirectConnectionString)
+                    .Options;
+                directDb = new GrailDbContext(directOptions);
+                seedDb = directDb;
+            }
 
-        await db.SaveChangesAsync(ct);
-        logger.LogInformation("Synchronized THE GRAIL knowledge base.");
+            logger.LogInformation("Ensuring Supabase PostgreSQL schema and Row Level Security policies...");
+            await PostgresSchemaInitializer.EnsureSchemaAndRlsAsync(seedDb, ct);
+        }
+        else
+        {
+            logger.LogInformation("Applying EF Core SQLite migrations...");
+            await seedDb.Database.MigrateAsync(ct);
+        }
 
-        // Ensure FTS5 index is populated (including curated resources)
-        var searchService = scope.ServiceProvider.GetRequiredService<Services.SqliteFtsSearchService>();
-        await searchService.RebuildIndexAsync(ct);
-        logger.LogInformation("SQLite FTS5 global search index ready.");
+        try
+        {
+            await UpsertCodexArticlesAsync(seedDb, ct);
+            await UpsertMechanicsAsync(seedDb, ct);
+            await UpsertBlueprintsAsync(seedDb, ct);
+            await UpsertDemonstrationsAsync(seedDb, ct);
+            await UpsertTemplatesAsync(seedDb, ct);
+            await UpsertSnippetsAsync(seedDb, ct);
+
+            await seedDb.SaveChangesAsync(ct);
+            logger.LogInformation("Synchronized THE GRAIL knowledge base ({Provider}).", dbInfo.ProviderDisplayName);
+        }
+        finally
+        {
+            if (directDb is not null)
+                await directDb.DisposeAsync();
+        }
+
+        // Ensure full-text search index is populated (including curated resources)
+        var searchIndexer = scope.ServiceProvider.GetRequiredService<ISearchIndexer>();
+        await searchIndexer.RebuildIndexAsync(ct);
+        logger.LogInformation("{SearchEngine} global search index ready.", dbInfo.SearchDisplayName);
     }
 
     private static async Task UpsertCodexArticlesAsync(GrailDbContext db, CancellationToken ct)
@@ -331,13 +364,18 @@ public static class GrailDbInitializer
     private static async Task UpsertSnippetsAsync(GrailDbContext db, CancellationToken ct)
     {
         var existing = await db.CodeSnippets.ToDictionaryAsync(x => x.Slug, ct);
+        var now = DateTime.UtcNow;
         foreach (var seed in BlueprintsAndDemosSeedData.GetSnippets())
         {
             if (!existing.TryGetValue(seed.Slug, out var match))
             {
+                seed.IsUserCreated = false;
+                seed.OwnerKey = "system";
+                seed.CreatedUtc = now;
+                seed.UpdatedUtc = now;
                 db.CodeSnippets.Add(seed);
             }
-            else
+            else if (!match.IsUserCreated)
             {
                 match.Title = seed.Title;
                 match.Category = seed.Category;
@@ -349,6 +387,8 @@ public static class GrailDbInitializer
                 match.Description = seed.Description;
                 match.CodeRaw = seed.CodeRaw;
                 match.TagsCsv = seed.TagsCsv;
+                match.OwnerKey = "system";
+                match.UpdatedUtc = now;
             }
         }
     }

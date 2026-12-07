@@ -1,0 +1,9 @@
+<div class="grail-loading @(Compact ? "grail-loading-compact" : "")" role="status" aria-live="polite">
+    <span class="grail-spinner" aria-hidden="true"></span>
+    <span class="grail-loading-text">@Message</span>
+</div>
+
+@code {
+    [Parameter] public string Message { get; set; } = "Loading data...";
+    [Parameter] public bool Compact { get; set; }
+}

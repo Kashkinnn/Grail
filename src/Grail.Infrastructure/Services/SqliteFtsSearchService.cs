@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Grail.Infrastructure.Services;
 
-public sealed class SqliteFtsSearchService(GrailDbContext db, IResourceCatalogService? resourceCatalog = null) : ISearchService
+public sealed class SqliteFtsSearchService(GrailDbContext db, IResourceCatalogService? resourceCatalog = null)
+    : ISearchService, ISearchIndexer
 {
     public async Task RebuildIndexAsync(CancellationToken ct = default)
     {

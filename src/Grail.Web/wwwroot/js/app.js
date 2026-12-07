@@ -619,6 +619,44 @@ function initPageModules() {
     }
 }
 
+window.grailAuth = {
+    async post(url, body) {
+        try {
+            const resp = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(body ?? {})
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                return {
+                    success: false,
+                    requiresEmailConfirmation: false,
+                    email: null,
+                    userId: null,
+                    error: data.error || 'Request failed.'
+                };
+            }
+            return {
+                success: Boolean(data.success ?? true),
+                requiresEmailConfirmation: Boolean(data.requiresEmailConfirmation),
+                email: data.email || null,
+                userId: data.userId || null,
+                error: null
+            };
+        } catch {
+            return {
+                success: false,
+                requiresEmailConfirmation: false,
+                email: null,
+                userId: null,
+                error: 'Network error while contacting server.'
+            };
+        }
+    }
+};
+
 document.addEventListener('DOMContentLoaded', initPageModules);
 if (window.Blazor) {
     window.Blazor.addEventListener('enhancedload', initPageModules);

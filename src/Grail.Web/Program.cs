@@ -1,24 +1,60 @@
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using Grail.Application.Models;
+using Grail.Application.Services;
 using Grail.Core.Entities;
 using Grail.Core.Enums;
 using Grail.Core.Interfaces;
 using Grail.Infrastructure;
+using Grail.Infrastructure.Persistence;
 using Grail.Infrastructure.Persistence.Seed;
 using Grail.Web.Components;
+using Grail.Web.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var portEnv = Environment.GetEnvironmentVariable("PORT");
+var urlsEnv = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
+if (!string.IsNullOrWhiteSpace(portEnv) &&
+    string.IsNullOrWhiteSpace(urlsEnv) &&
+    int.TryParse(portEnv, out var port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 builder.Services.AddGrailInfrastructure(builder.Configuration);
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "grail.auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.SlidingExpiration = true;
+        options.LoginPath = "/account";
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddScoped<IGrailUserContext, GrailWebUserContext>();
+
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents(options =>
+    {
+        options.DetailedErrors = builder.Environment.IsDevelopment();
+    });
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
 });
 
 builder.Services.AddRateLimiter(options =>
@@ -42,6 +78,15 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
+    options.AddPolicy("auth-write", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
 });
 
 var app = builder.Build();
@@ -60,7 +105,13 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
+
+var disableHttpsRedirect = app.Configuration.GetValue<bool>("Grail:DisableHttpsRedirection") ||
+                           !string.IsNullOrWhiteSpace(portEnv);
+if (!disableHttpsRedirect)
+{
+    app.UseHttpsRedirection();
+}
 
 // Security & CSP Headers
 app.Use(async (context, next) =>
@@ -83,11 +134,31 @@ app.Use(async (context, next) =>
 });
 
 app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
 app.MapStaticAssets();
 
 // ================= MINIMAL APIs =================
-app.MapGet("/api/health", () => Results.Ok(new { status = "ok", app = "THE GRAIL" }));
+app.MapGet("/api/health", async (
+    GrailDbContext db,
+    IGrailDatabaseInfo dbInfo,
+    ISupabaseAuthService auth,
+    CancellationToken ct) =>
+{
+    var canConnect = await db.Database.CanConnectAsync(ct);
+    var payload = new
+    {
+        status = canConnect ? "ok" : "degraded",
+        app = "THE GRAIL",
+        database = dbInfo.ProviderDisplayName,
+        supabaseAuthConfigured = auth.IsConfigured
+    };
+
+    return canConnect
+        ? Results.Ok(payload)
+        : Results.Json(payload, statusCode: StatusCodes.Status503ServiceUnavailable);
+});
 
 app.MapGet("/api/search", async (
     string? q,
@@ -142,7 +213,7 @@ app.MapPost("/api/bookmarks/toggle", async (
     if (slug.Length > 120 || title.Length > 200 || subtitle.Length > 300 || url.Length > 500)
         return Results.BadRequest(new { error = "Bookmark field exceeds maximum allowed length." });
 
-    if (!IsSafeBookmarkUrl(url))
+    if (!GrailUrlValidator.IsSafeUrl(url))
         return Results.BadRequest(new { error = "Bookmark URL must be a relative path or an http/https URL." });
 
     var bookmarked = await repo.ToggleBookmarkAsync(new Bookmark
@@ -157,14 +228,79 @@ app.MapPost("/api/bookmarks/toggle", async (
     return Results.Ok(new { bookmarked });
 }).RequireRateLimiting("bookmarks-write");
 
-static bool IsSafeBookmarkUrl(string url)
+app.MapPost("/api/auth/login", async (
+    AuthFormModel req,
+    ISupabaseAuthService auth,
+    HttpContext httpContext,
+    CancellationToken ct) =>
 {
-    if (url.StartsWith('/') && !url.StartsWith("//"))
-        return true;
+    if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.Password))
+        return Results.BadRequest(new { error = "Email and password are required." });
 
-    return Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
-           (uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ||
-            uri.Scheme.Equals("http", StringComparison.OrdinalIgnoreCase));
+    var result = await auth.SignInAsync(req.Email, req.Password, ct);
+    if (!result.Success || string.IsNullOrWhiteSpace(result.UserId))
+        return Results.BadRequest(new { error = result.ErrorMessage ?? "Sign-in failed." });
+
+    await SignInCookieAsync(httpContext, result.UserId, result.Email ?? req.Email.Trim(), result.AccessToken);
+    return Results.Ok(new { success = true, userId = result.UserId, email = result.Email });
+}).RequireRateLimiting("auth-write");
+
+app.MapPost("/api/auth/signup", async (
+    AuthFormModel req,
+    ISupabaseAuthService auth,
+    HttpContext httpContext,
+    CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.Password) || req.Password.Length < 6)
+        return Results.BadRequest(new { error = "Provide a valid email and a password of at least 6 characters." });
+
+    var result = await auth.SignUpAsync(req.Email, req.Password, ct);
+    if (!result.Success)
+        return Results.BadRequest(new { error = result.ErrorMessage ?? "Registration failed." });
+
+    if (!result.RequiresEmailConfirmation && !string.IsNullOrWhiteSpace(result.UserId))
+    {
+        await SignInCookieAsync(httpContext, result.UserId, result.Email ?? req.Email.Trim(), result.AccessToken);
+    }
+
+    return Results.Ok(new
+    {
+        success = true,
+        requiresEmailConfirmation = result.RequiresEmailConfirmation,
+        email = result.Email
+    });
+}).RequireRateLimiting("auth-write");
+
+app.MapPost("/api/auth/logout", async (
+    ISupabaseAuthService auth,
+    HttpContext httpContext,
+    CancellationToken ct) =>
+{
+    var token = httpContext.User.FindFirstValue("grail:access_token");
+    await auth.SignOutAsync(token, ct);
+    await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.Ok(new { success = true });
+}).RequireRateLimiting("auth-write");
+
+static async Task SignInCookieAsync(HttpContext httpContext, string userId, string email, string? accessToken)
+{
+    var claims = new List<Claim>
+    {
+        new(ClaimTypes.NameIdentifier, userId),
+        new(ClaimTypes.Email, email),
+        new(ClaimTypes.Name, email)
+    };
+    if (!string.IsNullOrWhiteSpace(accessToken))
+    {
+        claims.Add(new Claim("grail:access_token", accessToken));
+    }
+
+    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+    var principal = new ClaimsPrincipal(identity);
+    await httpContext.SignInAsync(
+        CookieAuthenticationDefaults.AuthenticationScheme,
+        principal,
+        new AuthenticationProperties { IsPersistent = true });
 }
 
 app.MapRazorComponents<App>()

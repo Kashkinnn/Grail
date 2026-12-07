@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: the-grail
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Grail__DisableHttpsRedirection
+        value: "true"
+      - key: SUPABASE_URL
+        value: https://tvqevsjqoalwhrsbsiqd.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false

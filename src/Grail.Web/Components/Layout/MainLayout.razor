@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@inject IGrailDatabaseInfo DbInfo
 
 <div class="grail-shell">
     <a href="#grail-main" class="grail-skip-link">Skip to main content</a>
@@ -33,7 +34,7 @@
 
         <div class="grail-sidebar-footer">
             <span>.NET 10 LTS</span>
-            <span>SQLITE FTS5</span>
+            <span>@DbInfo.SearchDisplayName</span>
         </div>
     </aside>
     <div class="grail-sidebar-backdrop" data-sidebar-toggle aria-hidden="true"></div>
@@ -133,3 +134,5 @@
 
 <!-- Screen-reader live status announcements -->
 <div id="grail-live-region" class="grail-sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<ReconnectModal />

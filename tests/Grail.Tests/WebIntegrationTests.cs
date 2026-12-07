@@ -59,6 +59,7 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
     [InlineData("/resources/debugging")]
     [InlineData("/personal/bookmarks")]
     [InlineData("/personal/recent")]
+    [InlineData("/account")]
     [InlineData("/search")]
     public async Task AllNavigationRoutes_ReturnSuccess(string url)
     {
@@ -231,5 +232,18 @@ public sealed class WebIntegrationTests(GrailWebFactory factory) : IClassFixture
         Assert.Equal(HttpStatusCode.OK, cssResp.StatusCode);
         var cssText = await cssResp.Content.ReadAsStringAsync();
         Assert.Contains("tailwindcss", cssText);
+    }
+
+    [Fact]
+    public async Task HealthEndpoint_ReportsDatabaseStatus()
+    {
+        using var client = factory.CreateClient();
+        var resp = await client.GetAsync("/api/health");
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+
+        var body = await resp.Content.ReadFromJsonAsync<Dictionary<string, object>>();
+        Assert.NotNull(body);
+        Assert.Equal("ok", body["status"]?.ToString());
+        Assert.Equal("SQLite", body["database"]?.ToString());
     }
 }

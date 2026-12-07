@@ -1,6 +1,8 @@
 @page "/resources/snippets"
+@rendermode InteractiveServer
 @inject ISnippetRepository SnippetRepo
 @inject IResourceCatalogService ResourceCatalog
+@inject ISearchIndexer SearchIndexer
 
 <PageTitle>THE GRAIL — Code Snippets</PageTitle>
 
@@ -11,49 +13,208 @@
         <div class="grail-section-num">Resources · Reusable code</div>
         <h1 class="grail-page-title">Code Snippets</h1>
         <p class="grail-page-subtitle">
-            Copy-ready, allocation-conscious utility functions, accumulators, pools, spatial grids, and input buffers with setup notes.
+            Copy-ready, allocation-conscious utility functions, accumulators, pools, spatial grids, and your own custom reusable snippets.
         </p>
+    </div>
+    <div class="grail-header-actions">
+        <button type="button"
+                class="grail-btn grail-btn-primary grail-btn-sm"
+                @onclick="ToggleCreateForm"
+                disabled="@_isBusy">
+            @(_showSnippetForm && _editingSnippetId is null ? "Close Snippet Form" : "+ Add Custom Snippet")
+        </button>
     </div>
 </div>
 
-<section class="grail-section">
-    <div class="grail-framer-grid">
-        @foreach (var s in _snippets)
-        {
-            <a href="@($"#{s.Slug}")" class="grail-card">
-                <span class="grail-icon-tile" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                </span>
-                <div class="grail-cell-label">@s.Category · @s.Language · @s.Engine</div>
-                <h2 class="grail-card-title">@s.Title</h2>
-                <p class="grail-card-desc">@s.Description</p>
-                <span class="grail-cell-action">Jump to code <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-            </a>
-        }
-    </div>
-</section>
-
-@foreach (var s in _snippets)
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
 {
-    <section id="@s.Slug" class="grail-section">
-        <div class="grail-section-header">
-            <div>
-                <div class="grail-badges grail-badges-lead">
-                    <span class="grail-badge grail-badge-gold">@s.Category</span>
-                    <span class="grail-badge">@s.Engine</span>
-                    <span class="grail-badge">@s.Language</span>
+    <div class="grail-alert grail-alert-error" role="alert">
+        <span>@_errorMessage</span>
+        <button type="button" class="grail-btn grail-btn-sm" @onclick="() => _errorMessage = null">Dismiss</button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(_statusMessage))
+{
+    <div class="grail-alert grail-alert-success" role="status" aria-live="polite">
+        <span>@_statusMessage</span>
+        <button type="button" class="grail-btn grail-btn-sm" @onclick="() => _statusMessage = null">Dismiss</button>
+    </div>
+}
+
+@if (_showSnippetForm)
+{
+    <section class="grail-section">
+        <div class="grail-panel">
+            <div class="grail-section-header">
+                <div>
+                    <div class="grail-section-num">@(_editingSnippetId is null ? "Create custom snippet" : "Edit custom snippet")</div>
+                    <h2 class="grail-section-title">@(_editingSnippetId is null ? "Add Custom Code Snippet" : "Update Custom Code Snippet")</h2>
                 </div>
-                <h2 class="grail-section-title">@s.Title</h2>
-                <p class="grail-card-desc">@s.Description</p>
             </div>
+            <EditForm Model="_snippetForm" OnValidSubmit="SaveSnippetAsync" FormName="custom-snippet-form">
+                <DataAnnotationsValidator />
+                <div class="grail-form-grid">
+                    <label class="grail-field">
+                        <span>Title *</span>
+                        <InputText class="grail-input" @bind-Value="_snippetForm.Title" placeholder="e.g. Smooth Damp Camera Follow" />
+                        <ValidationMessage For="() => _snippetForm.Title" />
+                    </label>
+                    <label class="grail-field">
+                        <span>Category *</span>
+                        <InputText class="grail-input" @bind-Value="_snippetForm.Category" placeholder="e.g. Camera, Math, Physics" />
+                        <ValidationMessage For="() => _snippetForm.Category" />
+                    </label>
+                    <label class="grail-field">
+                        <span>Engine</span>
+                        <InputSelect class="grail-select" @bind-Value="_snippetForm.Engine">
+                            @foreach (var eng in Enum.GetValues<EngineKind>())
+                            {
+                                <option value="@eng">@eng</option>
+                            }
+                        </InputSelect>
+                    </label>
+                    <label class="grail-field">
+                        <span>Language</span>
+                        <InputSelect class="grail-select" @bind-Value="_snippetForm.Language">
+                            @foreach (var lang in Enum.GetValues<LanguageKind>())
+                            {
+                                <option value="@lang">@lang</option>
+                            }
+                        </InputSelect>
+                    </label>
+                    <label class="grail-field">
+                        <span>File Name *</span>
+                        <InputText class="grail-input" @bind-Value="_snippetForm.FileName" placeholder="e.g. camera_follow.gd" />
+                        <ValidationMessage For="() => _snippetForm.FileName" />
+                    </label>
+                    <label class="grail-field">
+                        <span>Engine Version</span>
+                        <InputText class="grail-input" @bind-Value="_snippetForm.EngineVersion" placeholder="e.g. Godot 4.3+" />
+                        <ValidationMessage For="() => _snippetForm.EngineVersion" />
+                    </label>
+                </div>
+                <label class="grail-field grail-field-block">
+                    <span>Description *</span>
+                    <InputText class="grail-input" @bind-Value="_snippetForm.Description" placeholder="What problem this snippet solves and when to use it" />
+                    <ValidationMessage For="() => _snippetForm.Description" />
+                </label>
+                <label class="grail-field grail-field-block">
+                    <span>Setup Notes</span>
+                    <InputText class="grail-input" @bind-Value="_snippetForm.SetupNotes" placeholder="Optional node/component prerequisites or integration notes" />
+                    <ValidationMessage For="() => _snippetForm.SetupNotes" />
+                </label>
+                <label class="grail-field grail-field-block">
+                    <span>Source Code *</span>
+                    <InputTextArea class="grail-input grail-textarea grail-mono" rows="8" @bind-Value="_snippetForm.CodeRaw" placeholder="Paste or write your reusable snippet code here..." />
+                    <ValidationMessage For="() => _snippetForm.CodeRaw" />
+                </label>
+                <div class="grail-btn-row">
+                    <button type="submit" class="grail-btn grail-btn-primary grail-btn-sm" disabled="@_isBusy">
+                        @(_isBusy ? "Saving..." : (_editingSnippetId is null ? "Create Snippet" : "Update Snippet"))
+                    </button>
+                    <button type="button" class="grail-btn grail-btn-sm" @onclick="CancelSnippetForm" disabled="@_isBusy">Cancel</button>
+                </div>
+            </EditForm>
         </div>
-        <CodeBlock Code="@s.CodeRaw"
-                   FileName="@s.FileName"
-                   Engine="@s.Engine.ToString()"
-                   Language="@s.Language.ToString()"
-                   EngineVersion="@s.EngineVersion"
-                   SetupNotes="@s.SetupNotes" />
     </section>
+}
+
+<div class="grail-filter-bar">
+    <input class="grail-input grail-input-grow"
+           type="search"
+           placeholder="Filter snippets by title, category, or description..."
+           aria-label="Filter snippets"
+           @bind="_searchFilter"
+           @bind:event="oninput" />
+    <select class="grail-select" aria-label="Filter by Engine" @bind="_engineFilter">
+        <option value="">All Engines</option>
+        @foreach (var e in Enum.GetValues<EngineKind>())
+        {
+            <option value="@e">@e</option>
+        }
+    </select>
+    <select class="grail-select" aria-label="Filter by Language" @bind="_languageFilter">
+        <option value="">All Languages</option>
+        @foreach (var l in Enum.GetValues<LanguageKind>())
+        {
+            <option value="@l">@l</option>
+        }
+    </select>
+    <button type="button"
+            class="grail-chip @(_customOnlyFilter ? "active" : "")"
+            aria-pressed="@(_customOnlyFilter ? "true" : "false")"
+            @onclick="() => _customOnlyFilter = !_customOnlyFilter">
+        Custom Only (@_snippets.Count(s => s.IsUserCreated))
+    </button>
+</div>
+
+@if (_isInitialLoading)
+{
+    <LoadingIndicator Message="Loading code snippets..." />
+}
+else if (FilteredSnippets.Count == 0)
+{
+    <StatePanel Title="No Matching Snippets" Message="Try clearing one of the engine, language, or custom filters above.">
+        <button type="button" class="grail-btn grail-btn-primary" @onclick="ResetFilters">Reset Filters</button>
+    </StatePanel>
+}
+else
+{
+    <section class="grail-section">
+        <div class="grail-framer-grid">
+            @foreach (var s in FilteredSnippets)
+            {
+                <a href="@($"#{s.Slug}")" class="grail-card">
+                    <span class="grail-icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </span>
+                    <div class="grail-cell-label">
+                        @(s.IsUserCreated ? "Custom · " : "")@s.Category · @s.Language · @s.Engine
+                    </div>
+                    <h2 class="grail-card-title">@s.Title</h2>
+                    <p class="grail-card-desc">@s.Description</p>
+                    <span class="grail-cell-action">Jump to code <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+                </a>
+            }
+        </div>
+    </section>
+
+    @foreach (var s in FilteredSnippets)
+    {
+        <section id="@s.Slug" class="grail-section">
+            <div class="grail-section-header">
+                <div>
+                    <div class="grail-badges grail-badges-lead">
+                        @if (s.IsUserCreated)
+                        {
+                            <span class="grail-badge grail-badge-success">Custom</span>
+                        }
+                        <span class="grail-badge grail-badge-gold">@s.Category</span>
+                        <span class="grail-badge">@s.Engine</span>
+                        <span class="grail-badge">@s.Language</span>
+                    </div>
+                    <h2 class="grail-section-title">@s.Title</h2>
+                    <p class="grail-card-desc">@s.Description</p>
+                </div>
+                @if (s.IsUserCreated)
+                {
+                    <div class="grail-header-actions">
+                        <button type="button" class="grail-btn grail-btn-sm" disabled="@_isBusy" @onclick="() => StartEditSnippet(s)">Edit</button>
+                        <button type="button" class="grail-btn grail-btn-sm" disabled="@_isBusy" @onclick="() => DeleteSnippetAsync(s)">
+                            @(_deletingId == s.Id ? "Deleting..." : "Delete")
+                        </button>
+                    </div>
+                }
+            </div>
+            <CodeBlock Code="@s.CodeRaw"
+                       FileName="@s.FileName"
+                       Engine="@s.Engine.ToString()"
+                       Language="@s.Language.ToString()"
+                       EngineVersion="@s.EngineVersion"
+                       SetupNotes="@s.SetupNotes" />
+        </section>
+    }
 }
 
 @if (_enrichment is not null)
@@ -166,10 +327,206 @@
     private IReadOnlyList<CuratedResourceDto> _resources = [];
     private AreaEnrichmentDto? _enrichment;
 
+    private bool _isInitialLoading = true;
+    private bool _isBusy;
+    private int? _deletingId;
+    private bool _showSnippetForm;
+    private int? _editingSnippetId;
+    private string? _errorMessage;
+    private string? _statusMessage;
+
+    private string _searchFilter = string.Empty;
+    private string _engineFilter = string.Empty;
+    private string _languageFilter = string.Empty;
+    private bool _customOnlyFilter;
+
+    private SnippetFormModel _snippetForm = new();
+
+    private IReadOnlyList<CodeSnippet> FilteredSnippets => _snippets
+        .Where(s => !_customOnlyFilter || s.IsUserCreated)
+        .Where(s => string.IsNullOrEmpty(_engineFilter) || s.Engine.ToString().Equals(_engineFilter, StringComparison.OrdinalIgnoreCase))
+        .Where(s => string.IsNullOrEmpty(_languageFilter) || s.Language.ToString().Equals(_languageFilter, StringComparison.OrdinalIgnoreCase))
+        .Where(s => string.IsNullOrWhiteSpace(_searchFilter) ||
+                    s.Title.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
+                    s.Category.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
+                    s.Description.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
     protected override async Task OnInitializedAsync()
     {
-        _snippets = await SnippetRepo.GetAllAsync();
-        _resources = ResourceCatalog.GetResourcesForArea("snippets");
-        _enrichment = ResourceCatalog.GetAreaEnrichment("snippets");
+        try
+        {
+            _snippets = await SnippetRepo.GetAllAsync();
+            _resources = ResourceCatalog.GetResourcesForArea("snippets");
+            _enrichment = ResourceCatalog.GetAreaEnrichment("snippets");
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Unable to load snippets right now. Please refresh and try again.";
+        }
+        finally
+        {
+            _isInitialLoading = false;
+        }
+    }
+
+    private void ToggleCreateForm()
+    {
+        if (_showSnippetForm && _editingSnippetId is null)
+        {
+            _showSnippetForm = false;
+            return;
+        }
+
+        _editingSnippetId = null;
+        _snippetForm = new SnippetFormModel();
+        _showSnippetForm = true;
+        _errorMessage = null;
+    }
+
+    private void StartEditSnippet(CodeSnippet s)
+    {
+        _editingSnippetId = s.Id;
+        _snippetForm = new SnippetFormModel
+        {
+            Title = s.Title,
+            Category = s.Category,
+            Engine = s.Engine,
+            Language = s.Language,
+            EngineVersion = s.EngineVersion,
+            FileName = s.FileName,
+            Description = s.Description,
+            SetupNotes = s.SetupNotes,
+            CodeRaw = s.CodeRaw,
+            TagsCsv = s.TagsCsv
+        };
+        _showSnippetForm = true;
+        _errorMessage = null;
+        _statusMessage = null;
+    }
+
+    private void CancelSnippetForm()
+    {
+        _showSnippetForm = false;
+        _editingSnippetId = null;
+        _snippetForm = new SnippetFormModel();
+    }
+
+    private async Task SaveSnippetAsync()
+    {
+        if (_isBusy) return;
+        _isBusy = true;
+        _errorMessage = null;
+        _statusMessage = null;
+
+        try
+        {
+            if (_editingSnippetId is null)
+            {
+                var created = await SnippetRepo.CreateAsync(new CodeSnippet
+                {
+                    Title = _snippetForm.Title,
+                    Category = _snippetForm.Category,
+                    Engine = _snippetForm.Engine,
+                    Language = _snippetForm.Language,
+                    EngineVersion = _snippetForm.EngineVersion,
+                    FileName = _snippetForm.FileName,
+                    Description = _snippetForm.Description,
+                    SetupNotes = _snippetForm.SetupNotes,
+                    CodeRaw = _snippetForm.CodeRaw,
+                    TagsCsv = _snippetForm.TagsCsv
+                });
+                _statusMessage = $"Created custom snippet '{created.Title}'.";
+            }
+            else
+            {
+                var updated = await SnippetRepo.UpdateAsync(new CodeSnippet
+                {
+                    Id = _editingSnippetId.Value,
+                    Title = _snippetForm.Title,
+                    Category = _snippetForm.Category,
+                    Engine = _snippetForm.Engine,
+                    Language = _snippetForm.Language,
+                    EngineVersion = _snippetForm.EngineVersion,
+                    FileName = _snippetForm.FileName,
+                    Description = _snippetForm.Description,
+                    SetupNotes = _snippetForm.SetupNotes,
+                    CodeRaw = _snippetForm.CodeRaw,
+                    TagsCsv = _snippetForm.TagsCsv
+                });
+                _statusMessage = updated is null
+                    ? "Could not update snippet (it may have been deleted)."
+                    : $"Updated custom snippet '{updated.Title}'.";
+            }
+
+            _showSnippetForm = false;
+            _editingSnippetId = null;
+            _snippetForm = new SnippetFormModel();
+            _snippets = await SnippetRepo.GetAllAsync();
+            await TryRebuildSearchIndexAsync();
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Could not save the code snippet. Please verify your inputs and try again.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task DeleteSnippetAsync(CodeSnippet s)
+    {
+        if (_isBusy) return;
+        _isBusy = true;
+        _deletingId = s.Id;
+        _errorMessage = null;
+        _statusMessage = null;
+
+        try
+        {
+            var deleted = await SnippetRepo.DeleteAsync(s.Id);
+            if (deleted)
+            {
+                if (_editingSnippetId == s.Id)
+                    CancelSnippetForm();
+                _snippets = await SnippetRepo.GetAllAsync();
+                _statusMessage = $"Deleted custom snippet '{s.Title}'.";
+                await TryRebuildSearchIndexAsync();
+            }
+            else
+            {
+                _errorMessage = "Only your custom snippets can be deleted.";
+            }
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Could not delete the snippet right now.";
+        }
+        finally
+        {
+            _deletingId = null;
+            _isBusy = false;
+        }
+    }
+
+    private void ResetFilters()
+    {
+        _searchFilter = string.Empty;
+        _engineFilter = string.Empty;
+        _languageFilter = string.Empty;
+        _customOnlyFilter = false;
+    }
+
+    private async Task TryRebuildSearchIndexAsync()
+    {
+        try
+        {
+            await SearchIndexer.RebuildIndexAsync();
+        }
+        catch
+        {
+            // Non-fatal: snippet was already saved in the primary table
+        }
     }
 }
