@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Grail.Infrastructure.Persistence;
@@ -326,10 +327,37 @@ public static class PostgresSchemaInitializer
         CREATE POLICY "Owner delete RecentlyViewed" ON public."RecentlyViewed"
             FOR DELETE TO anon, authenticated
             USING ("OwnerKey" = 'guest' OR "OwnerKey" = auth.uid()::text);
+
+        GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+        GRANT SELECT ON
+            public."CodexArticles",
+            public."Mechanics",
+            public."MechanicImplementations",
+            public."SceneBlueprints",
+            public."Demonstrations",
+            public."ProjectTemplates",
+            public."SearchDocuments"
+        TO anon, authenticated;
+
+        GRANT SELECT, INSERT, UPDATE, DELETE ON
+            public."CodeSnippets",
+            public."BookmarkCollections",
+            public."Bookmarks",
+            public."RecentlyViewed"
+        TO anon, authenticated;
+
+        GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
         """;
 
     public static async Task EnsureSchemaAndRlsAsync(GrailDbContext db, CancellationToken ct = default)
     {
-        await db.Database.ExecuteSqlRawAsync(SchemaSql, ct);
+        var conn = db.Database.GetDbConnection();
+        if (conn.State != ConnectionState.Open)
+            await conn.OpenAsync(ct);
+
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = SchemaSql;
+        await cmd.ExecuteNonQueryAsync(ct);
     }
 }

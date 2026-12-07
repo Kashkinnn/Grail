@@ -330,3 +330,28 @@ DROP POLICY IF EXISTS "Owner delete RecentlyViewed" ON public."RecentlyViewed";
 CREATE POLICY "Owner delete RecentlyViewed" ON public."RecentlyViewed"
     FOR DELETE TO anon, authenticated
     USING ("OwnerKey" = 'guest' OR "OwnerKey" = auth.uid()::text);
+
+-- ==============================================================================
+-- Least-Privilege Grants for Supabase Data API (PostgREST) + RLS
+-- ==============================================================================
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+GRANT SELECT ON
+    public."CodexArticles",
+    public."Mechanics",
+    public."MechanicImplementations",
+    public."SceneBlueprints",
+    public."Demonstrations",
+    public."ProjectTemplates",
+    public."SearchDocuments"
+TO anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+    public."CodeSnippets",
+    public."BookmarkCollections",
+    public."Bookmarks",
+    public."RecentlyViewed"
+TO anon, authenticated;
+
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;

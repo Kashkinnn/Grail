@@ -4,33 +4,46 @@ using Grail.Core.Entities;
 using Grail.Core.Enums;
 using Grail.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Grail.Infrastructure.Persistence.Repositories;
 
-public sealed class CodexRepository(GrailDbContext db) : ICodexRepository
+public sealed class CodexRepository(IDbContextFactory<GrailDbContext> dbFactory) : ICodexRepository
 {
     public async Task<IReadOnlyList<CodexArticle>> GetByCategoryAsync(CodexCategory category, CancellationToken ct = default)
-        => await db.CodexArticles.AsNoTracking()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.CodexArticles.AsNoTracking()
             .Where(x => x.Category == category)
             .OrderBy(x => x.Title)
             .ToListAsync(ct);
+    }
 
     public async Task<CodexArticle?> GetBySlugAsync(CodexCategory category, string slug, CancellationToken ct = default)
-        => await db.CodexArticles.AsNoTracking()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.CodexArticles.AsNoTracking()
             .FirstOrDefaultAsync(x => x.Category == category && x.Slug == slug, ct);
+    }
 
     public async Task<CodexArticle?> GetAnyBySlugAsync(string slug, CancellationToken ct = default)
-        => await db.CodexArticles.AsNoTracking()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.CodexArticles.AsNoTracking()
             .FirstOrDefaultAsync(x => x.Slug == slug, ct);
+    }
 
     public async Task<IReadOnlyList<CodexArticle>> GetAllAsync(CancellationToken ct = default)
-        => await db.CodexArticles.AsNoTracking()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.CodexArticles.AsNoTracking()
             .OrderBy(x => x.Category)
             .ThenBy(x => x.Title)
             .ToListAsync(ct);
+    }
 }
 
-public sealed class MechanicRepository(GrailDbContext db) : IMechanicRepository
+public sealed class MechanicRepository(IDbContextFactory<GrailDbContext> dbFactory) : IMechanicRepository
 {
     public async Task<IReadOnlyList<Mechanic>> GetAllAsync(
         string? category = null,
@@ -39,6 +52,7 @@ public sealed class MechanicRepository(GrailDbContext db) : IMechanicRepository
         DifficultyLevel? difficulty = null,
         CancellationToken ct = default)
     {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
         var query = db.Mechanics.AsNoTracking().Include(x => x.Implementations).AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(category))
@@ -57,15 +71,19 @@ public sealed class MechanicRepository(GrailDbContext db) : IMechanicRepository
     }
 
     public async Task<Mechanic?> GetBySlugAsync(string slug, CancellationToken ct = default)
-        => await db.Mechanics.AsNoTracking()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.Mechanics.AsNoTracking()
             .Include(x => x.Implementations)
             .FirstOrDefaultAsync(x => x.Slug == slug, ct);
+    }
 }
 
-public sealed class BlueprintRepository(GrailDbContext db) : IBlueprintRepository
+public sealed class BlueprintRepository(IDbContextFactory<GrailDbContext> dbFactory) : IBlueprintRepository
 {
     public async Task<IReadOnlyList<SceneBlueprint>> GetAllAsync(EngineKind? engine = null, CancellationToken ct = default)
     {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
         var query = db.SceneBlueprints.AsNoTracking().AsQueryable();
         if (engine.HasValue)
             query = query.Where(x => x.Engine == engine.Value);
@@ -73,22 +91,32 @@ public sealed class BlueprintRepository(GrailDbContext db) : IBlueprintRepositor
     }
 
     public async Task<SceneBlueprint?> GetBySlugAsync(string slug, CancellationToken ct = default)
-        => await db.SceneBlueprints.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug, ct);
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.SceneBlueprints.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug, ct);
+    }
 }
 
-public sealed class DemonstrationRepository(GrailDbContext db) : IDemonstrationRepository
+public sealed class DemonstrationRepository(IDbContextFactory<GrailDbContext> dbFactory) : IDemonstrationRepository
 {
     public async Task<IReadOnlyList<Demonstration>> GetAllAsync(CancellationToken ct = default)
-        => await db.Demonstrations.AsNoTracking().OrderBy(x => x.SortOrder).ToListAsync(ct);
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.Demonstrations.AsNoTracking().OrderBy(x => x.SortOrder).ToListAsync(ct);
+    }
 
     public async Task<Demonstration?> GetBySlugAsync(string slug, CancellationToken ct = default)
-        => await db.Demonstrations.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug, ct);
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.Demonstrations.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug, ct);
+    }
 }
 
-public sealed class ProjectTemplateRepository(GrailDbContext db) : IProjectTemplateRepository
+public sealed class ProjectTemplateRepository(IDbContextFactory<GrailDbContext> dbFactory) : IProjectTemplateRepository
 {
     public async Task<IReadOnlyList<ProjectTemplate>> GetAllAsync(EngineKind? engine = null, CancellationToken ct = default)
     {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
         var query = db.ProjectTemplates.AsNoTracking().AsQueryable();
         if (engine.HasValue)
             query = query.Where(x => x.Engine == engine.Value);
@@ -96,33 +124,59 @@ public sealed class ProjectTemplateRepository(GrailDbContext db) : IProjectTempl
     }
 
     public async Task<ProjectTemplate?> GetBySlugAsync(string slug, CancellationToken ct = default)
-        => await db.ProjectTemplates.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug, ct);
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.ProjectTemplates.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug, ct);
+    }
 }
 
-public sealed class SnippetRepository(GrailDbContext db, IGrailUserContext? userContext = null) : ISnippetRepository
+public sealed class SnippetRepository : ISnippetRepository
 {
+    private readonly IDbContextFactory<GrailDbContext>? _dbFactory;
+    private readonly GrailDbContext? _testDb;
+    private readonly IGrailUserContext? _userContext;
+
+    [ActivatorUtilitiesConstructor]
+    public SnippetRepository(IDbContextFactory<GrailDbContext> dbFactory, IGrailUserContext? userContext = null)
+    {
+        _dbFactory = dbFactory;
+        _userContext = userContext;
+    }
+
+    public SnippetRepository(GrailDbContext db, IGrailUserContext? userContext = null)
+    {
+        _testDb = db;
+        _userContext = userContext;
+    }
+
     public async Task<IReadOnlyList<CodeSnippet>> GetAllAsync(EngineKind? engine = null, LanguageKind? language = null, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        var query = db.CodeSnippets.AsNoTracking()
-            .Where(x => !x.IsUserCreated || x.OwnerKey == user.OwnerKey);
+        return await WithDbAsync(async db =>
+        {
+            var query = db.CodeSnippets.AsNoTracking()
+                .Where(x => !x.IsUserCreated || x.OwnerKey == user.OwnerKey);
 
-        if (engine.HasValue)
-            query = query.Where(x => x.Engine == engine.Value);
-        if (language.HasValue)
-            query = query.Where(x => x.Language == language.Value);
+            if (engine.HasValue)
+                query = query.Where(x => x.Engine == engine.Value);
+            if (language.HasValue)
+                query = query.Where(x => x.Language == language.Value);
 
-        return await query.OrderByDescending(x => x.IsUserCreated).ThenBy(x => x.Title).ToListAsync(ct);
+            return (IReadOnlyList<CodeSnippet>)await query
+                .OrderByDescending(x => x.IsUserCreated)
+                .ThenBy(x => x.Title)
+                .ToListAsync(ct);
+        }, ct);
     }
 
     public async Task<CodeSnippet?> GetBySlugAsync(string slug, CancellationToken ct = default)
-        => await db.CodeSnippets.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug, ct);
+        => await WithDbAsync(db => db.CodeSnippets.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug, ct), ct);
 
     public async Task<CodeSnippet?> GetByIdAsync(int id, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        return await db.CodeSnippets.AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == id && (!x.IsUserCreated || x.OwnerKey == user.OwnerKey), ct);
+        return await WithDbAsync(db => db.CodeSnippets.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id && (!x.IsUserCreated || x.OwnerKey == user.OwnerKey), ct), ct);
     }
 
     public async Task<CodeSnippet> CreateAsync(CodeSnippet snippet, CancellationToken ct = default)
@@ -130,68 +184,88 @@ public sealed class SnippetRepository(GrailDbContext db, IGrailUserContext? user
         var user = await GetUserAsync(ct);
         var now = DateTime.UtcNow;
 
-        snippet.Title = snippet.Title.Trim();
-        snippet.Category = string.IsNullOrWhiteSpace(snippet.Category) ? "Gameplay Utility" : snippet.Category.Trim();
-        snippet.EngineVersion = snippet.EngineVersion?.Trim() ?? string.Empty;
-        snippet.FileName = string.IsNullOrWhiteSpace(snippet.FileName) ? "snippet.txt" : snippet.FileName.Trim();
-        snippet.SetupNotes = snippet.SetupNotes?.Trim() ?? string.Empty;
-        snippet.Description = snippet.Description.Trim();
-        snippet.CodeRaw = snippet.CodeRaw.TrimEnd();
-        snippet.TagsCsv = snippet.TagsCsv?.Trim() ?? string.Empty;
-        snippet.IsUserCreated = true;
-        snippet.OwnerKey = user.OwnerKey;
-        snippet.CreatedUtc = now;
-        snippet.UpdatedUtc = now;
-        snippet.Slug = await GenerateUniqueSlugAsync(snippet.Title, ct);
+        return await WithDbAsync(async db =>
+        {
+            snippet.Title = snippet.Title.Trim();
+            snippet.Category = string.IsNullOrWhiteSpace(snippet.Category) ? "Gameplay Utility" : snippet.Category.Trim();
+            snippet.EngineVersion = snippet.EngineVersion?.Trim() ?? string.Empty;
+            snippet.FileName = string.IsNullOrWhiteSpace(snippet.FileName) ? "snippet.txt" : snippet.FileName.Trim();
+            snippet.SetupNotes = snippet.SetupNotes?.Trim() ?? string.Empty;
+            snippet.Description = snippet.Description.Trim();
+            snippet.CodeRaw = snippet.CodeRaw.TrimEnd();
+            snippet.TagsCsv = snippet.TagsCsv?.Trim() ?? string.Empty;
+            snippet.IsUserCreated = true;
+            snippet.OwnerKey = user.OwnerKey;
+            snippet.CreatedUtc = now;
+            snippet.UpdatedUtc = now;
+            snippet.Slug = await GenerateUniqueSlugAsync(db, snippet.Title, ct);
 
-        db.CodeSnippets.Add(snippet);
-        await db.SaveChangesAsync(ct);
-        return snippet;
+            db.CodeSnippets.Add(snippet);
+            await db.SaveChangesAsync(ct);
+            return snippet;
+        }, ct);
     }
 
     public async Task<CodeSnippet?> UpdateAsync(CodeSnippet snippet, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        var existing = await db.CodeSnippets.FirstOrDefaultAsync(
-            x => x.Id == snippet.Id && x.IsUserCreated && x.OwnerKey == user.OwnerKey, ct);
+        return await WithDbAsync(async db =>
+        {
+            var existing = await db.CodeSnippets.FirstOrDefaultAsync(
+                x => x.Id == snippet.Id && x.IsUserCreated && x.OwnerKey == user.OwnerKey, ct);
 
-        if (existing is null)
-            return null;
+            if (existing is null)
+                return null;
 
-        existing.Title = snippet.Title.Trim();
-        existing.Category = string.IsNullOrWhiteSpace(snippet.Category) ? "Gameplay Utility" : snippet.Category.Trim();
-        existing.Engine = snippet.Engine;
-        existing.Language = snippet.Language;
-        existing.EngineVersion = snippet.EngineVersion?.Trim() ?? string.Empty;
-        existing.FileName = string.IsNullOrWhiteSpace(snippet.FileName) ? "snippet.txt" : snippet.FileName.Trim();
-        existing.SetupNotes = snippet.SetupNotes?.Trim() ?? string.Empty;
-        existing.Description = snippet.Description.Trim();
-        existing.CodeRaw = snippet.CodeRaw.TrimEnd();
-        existing.TagsCsv = snippet.TagsCsv?.Trim() ?? string.Empty;
-        existing.UpdatedUtc = DateTime.UtcNow;
+            existing.Title = snippet.Title.Trim();
+            existing.Category = string.IsNullOrWhiteSpace(snippet.Category) ? "Gameplay Utility" : snippet.Category.Trim();
+            existing.Engine = snippet.Engine;
+            existing.Language = snippet.Language;
+            existing.EngineVersion = snippet.EngineVersion?.Trim() ?? string.Empty;
+            existing.FileName = string.IsNullOrWhiteSpace(snippet.FileName) ? "snippet.txt" : snippet.FileName.Trim();
+            existing.SetupNotes = snippet.SetupNotes?.Trim() ?? string.Empty;
+            existing.Description = snippet.Description.Trim();
+            existing.CodeRaw = snippet.CodeRaw.TrimEnd();
+            existing.TagsCsv = snippet.TagsCsv?.Trim() ?? string.Empty;
+            existing.UpdatedUtc = DateTime.UtcNow;
 
-        await db.SaveChangesAsync(ct);
-        return existing;
+            await db.SaveChangesAsync(ct);
+            return existing;
+        }, ct);
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        var existing = await db.CodeSnippets.FirstOrDefaultAsync(
-            x => x.Id == id && x.IsUserCreated && x.OwnerKey == user.OwnerKey, ct);
+        return await WithDbAsync(async db =>
+        {
+            var existing = await db.CodeSnippets.FirstOrDefaultAsync(
+                x => x.Id == id && x.IsUserCreated && x.OwnerKey == user.OwnerKey, ct);
 
-        if (existing is null)
-            return false;
+            if (existing is null)
+                return false;
 
-        db.CodeSnippets.Remove(existing);
-        await db.SaveChangesAsync(ct);
-        return true;
+            db.CodeSnippets.Remove(existing);
+            await db.SaveChangesAsync(ct);
+            return true;
+        }, ct);
+    }
+
+    private async Task<T> WithDbAsync<T>(Func<GrailDbContext, Task<T>> action, CancellationToken ct)
+    {
+        if (_dbFactory is not null)
+        {
+            await using var db = await _dbFactory.CreateDbContextAsync(ct);
+            return await action(db);
+        }
+
+        return await action(_testDb!);
     }
 
     private async Task<GrailUserInfo> GetUserAsync(CancellationToken ct)
-        => userContext is not null ? await userContext.GetCurrentUserAsync(ct) : GrailUserInfo.Guest;
+        => _userContext is not null ? await _userContext.GetCurrentUserAsync(ct) : GrailUserInfo.Guest;
 
-    private async Task<string> GenerateUniqueSlugAsync(string title, CancellationToken ct)
+    private static async Task<string> GenerateUniqueSlugAsync(GrailDbContext db, string title, CancellationToken ct)
     {
         var baseSlug = Slugify(title);
         var candidate = $"custom-{baseSlug}";
@@ -218,64 +292,107 @@ public sealed class SnippetRepository(GrailDbContext db, IGrailUserContext? user
     }
 }
 
-public sealed class PersonalizationRepository(GrailDbContext db, IGrailUserContext? userContext = null) : IPersonalizationRepository
+public sealed class PersonalizationRepository : IPersonalizationRepository
 {
+    private readonly IDbContextFactory<GrailDbContext>? _dbFactory;
+    private readonly GrailDbContext? _testDb;
+    private readonly IGrailUserContext? _userContext;
+    private readonly SemaphoreSlim _bookmarkCacheGate = new(1, 1);
+    private readonly Dictionary<string, HashSet<(EntityKind Kind, string Slug)>> _bookmarkedByOwner = new(StringComparer.Ordinal);
+
+    [ActivatorUtilitiesConstructor]
+    public PersonalizationRepository(IDbContextFactory<GrailDbContext> dbFactory, IGrailUserContext? userContext = null)
+    {
+        _dbFactory = dbFactory;
+        _userContext = userContext;
+    }
+
+    public PersonalizationRepository(GrailDbContext db, IGrailUserContext? userContext = null)
+    {
+        _testDb = db;
+        _userContext = userContext;
+    }
+
     public async Task<IReadOnlyList<Bookmark>> GetBookmarksAsync(CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        return await db.Bookmarks.AsNoTracking()
+        return await WithDbAsync(async db => (IReadOnlyList<Bookmark>)await db.Bookmarks.AsNoTracking()
             .Include(x => x.Collection)
             .Where(x => x.OwnerKey == user.OwnerKey)
             .OrderByDescending(x => x.UpdatedUtc)
             .ThenByDescending(x => x.CreatedUtc)
-            .ToListAsync(ct);
+            .ToListAsync(ct), ct);
     }
 
     public async Task<Bookmark?> GetBookmarkByIdAsync(int id, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        return await db.Bookmarks.AsNoTracking()
+        return await WithDbAsync(db => db.Bookmarks.AsNoTracking()
             .Include(x => x.Collection)
-            .FirstOrDefaultAsync(x => x.Id == id && x.OwnerKey == user.OwnerKey, ct);
+            .FirstOrDefaultAsync(x => x.Id == id && x.OwnerKey == user.OwnerKey, ct), ct);
     }
 
     public async Task<bool> IsBookmarkedAsync(EntityKind kind, string slug, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        return await db.Bookmarks.AsNoTracking()
-            .AnyAsync(x => x.OwnerKey == user.OwnerKey && x.EntityKind == kind && x.Slug == slug, ct);
+        await _bookmarkCacheGate.WaitAsync(ct);
+        try
+        {
+            if (!_bookmarkedByOwner.TryGetValue(user.OwnerKey, out var set))
+            {
+                var pairs = await WithDbAsync(db => db.Bookmarks.AsNoTracking()
+                    .Where(x => x.OwnerKey == user.OwnerKey)
+                    .Select(x => new { x.EntityKind, x.Slug })
+                    .ToListAsync(ct), ct);
+
+                set = pairs.Select(p => (p.EntityKind, p.Slug)).ToHashSet();
+                _bookmarkedByOwner[user.OwnerKey] = set;
+            }
+
+            return set.Contains((kind, slug));
+        }
+        finally
+        {
+            _bookmarkCacheGate.Release();
+        }
     }
 
     public async Task<bool> ToggleBookmarkAsync(Bookmark bookmark, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        var existing = await db.Bookmarks.FirstOrDefaultAsync(
-            x => x.OwnerKey == user.OwnerKey && x.EntityKind == bookmark.EntityKind && x.Slug == bookmark.Slug, ct);
-
-        if (existing is not null)
+        var result = await WithDbAsync(async db =>
         {
-            db.Bookmarks.Remove(existing);
-            await db.SaveChangesAsync(ct);
-            return false;
-        }
-
-        var now = DateTime.UtcNow;
-        bookmark.OwnerKey = user.OwnerKey;
-        bookmark.CreatedUtc = now;
-        bookmark.UpdatedUtc = now;
-        bookmark.Notes ??= string.Empty;
-        db.Bookmarks.Add(bookmark);
-        try
-        {
-            await db.SaveChangesAsync(ct);
-            return true;
-        }
-        catch (DbUpdateException)
-        {
-            db.Entry(bookmark).State = EntityState.Detached;
-            return await db.Bookmarks.AsNoTracking().AnyAsync(
+            var existing = await db.Bookmarks.FirstOrDefaultAsync(
                 x => x.OwnerKey == user.OwnerKey && x.EntityKind == bookmark.EntityKind && x.Slug == bookmark.Slug, ct);
-        }
+
+            if (existing is not null)
+            {
+                db.Bookmarks.Remove(existing);
+                await db.SaveChangesAsync(ct);
+                return false;
+            }
+
+            var now = DateTime.UtcNow;
+            bookmark.OwnerKey = user.OwnerKey;
+            bookmark.CreatedUtc = now;
+            bookmark.UpdatedUtc = now;
+            bookmark.Notes ??= string.Empty;
+            db.Bookmarks.Add(bookmark);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                return true;
+            }
+            catch (DbUpdateException)
+            {
+                db.Entry(bookmark).State = EntityState.Detached;
+                return await db.Bookmarks.AsNoTracking().AnyAsync(
+                    x => x.OwnerKey == user.OwnerKey && x.EntityKind == bookmark.EntityKind && x.Slug == bookmark.Slug, ct);
+            }
+        }, ct);
+
+        await InvalidateBookmarkCacheAsync(user.OwnerKey, ct);
+        return result;
     }
 
     public async Task<Bookmark> CreateBookmarkAsync(Bookmark bookmark, CancellationToken ct = default)
@@ -289,92 +406,110 @@ public sealed class PersonalizationRepository(GrailDbContext db, IGrailUserConte
         if (string.IsNullOrWhiteSpace(title) || !GrailUrlValidator.IsSafeUrl(url))
             throw new ArgumentException("Bookmark requires a valid title and safe URL.");
 
-        var slug = string.IsNullOrWhiteSpace(bookmark.Slug)
-            ? await GenerateUniqueBookmarkSlugAsync(user.OwnerKey, bookmark.EntityKind, title, ct)
-            : bookmark.Slug.Trim();
-
-        int? validCollectionId = await ValidateOwnedCollectionIdAsync(user.OwnerKey, bookmark.CollectionId, ct);
-
-        var existing = await db.Bookmarks.FirstOrDefaultAsync(
-            x => x.OwnerKey == user.OwnerKey && x.EntityKind == bookmark.EntityKind && x.Slug == slug, ct);
-
-        var now = DateTime.UtcNow;
-        if (existing is not null)
+        var created = await WithDbAsync(async db =>
         {
-            existing.Title = title;
-            existing.Subtitle = subtitle;
-            existing.Url = url;
-            existing.Notes = notes;
-            existing.CollectionId = validCollectionId;
-            existing.UpdatedUtc = now;
+            var slug = string.IsNullOrWhiteSpace(bookmark.Slug)
+                ? await GenerateUniqueBookmarkSlugAsync(db, user.OwnerKey, bookmark.EntityKind, title, ct)
+                : bookmark.Slug.Trim();
+
+            int? validCollectionId = await ValidateOwnedCollectionIdAsync(db, user.OwnerKey, bookmark.CollectionId, ct);
+
+            var existing = await db.Bookmarks.FirstOrDefaultAsync(
+                x => x.OwnerKey == user.OwnerKey && x.EntityKind == bookmark.EntityKind && x.Slug == slug, ct);
+
+            var now = DateTime.UtcNow;
+            if (existing is not null)
+            {
+                existing.Title = title;
+                existing.Subtitle = subtitle;
+                existing.Url = url;
+                existing.Notes = notes;
+                existing.CollectionId = validCollectionId;
+                existing.UpdatedUtc = now;
+                await db.SaveChangesAsync(ct);
+                return existing;
+            }
+
+            var entity = new Bookmark
+            {
+                EntityKind = bookmark.EntityKind,
+                Slug = slug,
+                Title = title,
+                Subtitle = subtitle,
+                Url = url,
+                Notes = notes,
+                CollectionId = validCollectionId,
+                OwnerKey = user.OwnerKey,
+                CreatedUtc = now,
+                UpdatedUtc = now
+            };
+
+            db.Bookmarks.Add(entity);
             await db.SaveChangesAsync(ct);
-            return existing;
-        }
+            return entity;
+        }, ct);
 
-        var entity = new Bookmark
-        {
-            EntityKind = bookmark.EntityKind,
-            Slug = slug,
-            Title = title,
-            Subtitle = subtitle,
-            Url = url,
-            Notes = notes,
-            CollectionId = validCollectionId,
-            OwnerKey = user.OwnerKey,
-            CreatedUtc = now,
-            UpdatedUtc = now
-        };
-
-        db.Bookmarks.Add(entity);
-        await db.SaveChangesAsync(ct);
-        return entity;
+        await InvalidateBookmarkCacheAsync(user.OwnerKey, ct);
+        return created;
     }
 
     public async Task<Bookmark?> UpdateBookmarkAsync(Bookmark bookmark, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        var existing = await db.Bookmarks.FirstOrDefaultAsync(
-            x => x.Id == bookmark.Id && x.OwnerKey == user.OwnerKey, ct);
-
-        if (existing is null)
-            return null;
-
         var title = bookmark.Title?.Trim() ?? string.Empty;
         var url = bookmark.Url?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(title) || !GrailUrlValidator.IsSafeUrl(url))
             throw new ArgumentException("Bookmark requires a valid title and safe URL.");
 
-        existing.Title = title;
-        existing.Subtitle = bookmark.Subtitle?.Trim() ?? string.Empty;
-        existing.Url = url;
-        existing.Notes = bookmark.Notes?.Trim() ?? string.Empty;
-        existing.EntityKind = bookmark.EntityKind;
-        existing.CollectionId = await ValidateOwnedCollectionIdAsync(user.OwnerKey, bookmark.CollectionId, ct);
-        existing.UpdatedUtc = DateTime.UtcNow;
+        var updated = await WithDbAsync(async db =>
+        {
+            var existing = await db.Bookmarks.FirstOrDefaultAsync(
+                x => x.Id == bookmark.Id && x.OwnerKey == user.OwnerKey, ct);
 
-        await db.SaveChangesAsync(ct);
-        return existing;
+            if (existing is null)
+                return null;
+
+            existing.Title = title;
+            existing.Subtitle = bookmark.Subtitle?.Trim() ?? string.Empty;
+            existing.Url = url;
+            existing.Notes = bookmark.Notes?.Trim() ?? string.Empty;
+            existing.EntityKind = bookmark.EntityKind;
+            existing.CollectionId = await ValidateOwnedCollectionIdAsync(db, user.OwnerKey, bookmark.CollectionId, ct);
+            existing.UpdatedUtc = DateTime.UtcNow;
+
+            await db.SaveChangesAsync(ct);
+            return existing;
+        }, ct);
+
+        await InvalidateBookmarkCacheAsync(user.OwnerKey, ct);
+        return updated;
     }
 
     public async Task RemoveBookmarkAsync(int id, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        var existing = await db.Bookmarks.FirstOrDefaultAsync(
-            x => x.Id == id && x.OwnerKey == user.OwnerKey, ct);
-        if (existing is not null)
+        await WithDbAsync(async db =>
         {
-            db.Bookmarks.Remove(existing);
-            await db.SaveChangesAsync(ct);
-        }
+            var existing = await db.Bookmarks.FirstOrDefaultAsync(
+                x => x.Id == id && x.OwnerKey == user.OwnerKey, ct);
+            if (existing is not null)
+            {
+                db.Bookmarks.Remove(existing);
+                await db.SaveChangesAsync(ct);
+            }
+            return true;
+        }, ct);
+
+        await InvalidateBookmarkCacheAsync(user.OwnerKey, ct);
     }
 
     public async Task<IReadOnlyList<BookmarkCollection>> GetCollectionsAsync(CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        return await db.BookmarkCollections.AsNoTracking()
+        return await WithDbAsync(async db => (IReadOnlyList<BookmarkCollection>)await db.BookmarkCollections.AsNoTracking()
             .Where(x => x.OwnerKey == user.OwnerKey)
             .OrderBy(x => x.Name)
-            .ToListAsync(ct);
+            .ToListAsync(ct), ct);
     }
 
     public async Task<BookmarkCollection> CreateCollectionAsync(BookmarkCollection collection, CancellationToken ct = default)
@@ -384,146 +519,187 @@ public sealed class PersonalizationRepository(GrailDbContext db, IGrailUserConte
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Collection name is required.");
 
-        var existing = await db.BookmarkCollections.AsNoTracking()
-            .FirstOrDefaultAsync(x => x.OwnerKey == user.OwnerKey && x.Name == name, ct);
-        if (existing is not null)
-            throw new InvalidOperationException($"A collection named '{name}' already exists.");
-
-        var entity = new BookmarkCollection
+        return await WithDbAsync(async db =>
         {
-            Name = name,
-            Description = collection.Description?.Trim() ?? string.Empty,
-            ColorTag = string.IsNullOrWhiteSpace(collection.ColorTag) ? "gold" : collection.ColorTag.Trim(),
-            OwnerKey = user.OwnerKey,
-            CreatedUtc = DateTime.UtcNow
-        };
+            var existing = await db.BookmarkCollections.AsNoTracking()
+                .FirstOrDefaultAsync(x => x.OwnerKey == user.OwnerKey && x.Name == name, ct);
+            if (existing is not null)
+                throw new InvalidOperationException($"A collection named '{name}' already exists.");
 
-        db.BookmarkCollections.Add(entity);
-        await db.SaveChangesAsync(ct);
-        return entity;
+            var entity = new BookmarkCollection
+            {
+                Name = name,
+                Description = collection.Description?.Trim() ?? string.Empty,
+                ColorTag = string.IsNullOrWhiteSpace(collection.ColorTag) ? "gold" : collection.ColorTag.Trim(),
+                OwnerKey = user.OwnerKey,
+                CreatedUtc = DateTime.UtcNow
+            };
+
+            db.BookmarkCollections.Add(entity);
+            await db.SaveChangesAsync(ct);
+            return entity;
+        }, ct);
     }
 
     public async Task<BookmarkCollection?> UpdateCollectionAsync(BookmarkCollection collection, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        var existing = await db.BookmarkCollections.FirstOrDefaultAsync(
-            x => x.Id == collection.Id && x.OwnerKey == user.OwnerKey, ct);
-        if (existing is null)
-            return null;
-
         var name = collection.Name?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Collection name is required.");
 
-        existing.Name = name;
-        existing.Description = collection.Description?.Trim() ?? string.Empty;
-        existing.ColorTag = string.IsNullOrWhiteSpace(collection.ColorTag) ? "gold" : collection.ColorTag.Trim();
-        await db.SaveChangesAsync(ct);
-        return existing;
+        return await WithDbAsync(async db =>
+        {
+            var existing = await db.BookmarkCollections.FirstOrDefaultAsync(
+                x => x.Id == collection.Id && x.OwnerKey == user.OwnerKey, ct);
+            if (existing is null)
+                return null;
+
+            existing.Name = name;
+            existing.Description = collection.Description?.Trim() ?? string.Empty;
+            existing.ColorTag = string.IsNullOrWhiteSpace(collection.ColorTag) ? "gold" : collection.ColorTag.Trim();
+            await db.SaveChangesAsync(ct);
+            return existing;
+        }, ct);
     }
 
     public async Task<bool> DeleteCollectionAsync(int id, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        var existing = await db.BookmarkCollections.FirstOrDefaultAsync(
-            x => x.Id == id && x.OwnerKey == user.OwnerKey, ct);
-        if (existing is null)
-            return false;
-
-        // Clear CollectionId explicitly before removing so SQLite & PostgreSQL behave identically
-        var linked = await db.Bookmarks.Where(b => b.CollectionId == id && b.OwnerKey == user.OwnerKey).ToListAsync(ct);
-        foreach (var b in linked)
+        return await WithDbAsync(async db =>
         {
-            b.CollectionId = null;
-            b.UpdatedUtc = DateTime.UtcNow;
-        }
+            var existing = await db.BookmarkCollections.FirstOrDefaultAsync(
+                x => x.Id == id && x.OwnerKey == user.OwnerKey, ct);
+            if (existing is null)
+                return false;
 
-        db.BookmarkCollections.Remove(existing);
-        await db.SaveChangesAsync(ct);
-        return true;
+            var linked = await db.Bookmarks.Where(b => b.CollectionId == id && b.OwnerKey == user.OwnerKey).ToListAsync(ct);
+            foreach (var b in linked)
+            {
+                b.CollectionId = null;
+                b.UpdatedUtc = DateTime.UtcNow;
+            }
+
+            db.BookmarkCollections.Remove(existing);
+            await db.SaveChangesAsync(ct);
+            return true;
+        }, ct);
     }
 
     public async Task<IReadOnlyList<RecentlyViewedItem>> GetRecentlyViewedAsync(int limit = 20, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        return await db.RecentlyViewed.AsNoTracking()
+        return await WithDbAsync(async db => (IReadOnlyList<RecentlyViewedItem>)await db.RecentlyViewed.AsNoTracking()
             .Where(x => x.OwnerKey == user.OwnerKey)
             .OrderByDescending(x => x.ViewedUtc)
             .Take(limit)
-            .ToListAsync(ct);
+            .ToListAsync(ct), ct);
     }
 
     public async Task RecordViewAsync(EntityKind kind, string slug, string title, string url, CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        var existing = await db.RecentlyViewed.FirstOrDefaultAsync(
-            x => x.OwnerKey == user.OwnerKey && x.EntityKind == kind && x.Slug == slug, ct);
-
-        if (existing is not null)
+        await WithDbAsync(async db =>
         {
-            existing.Title = title;
-            existing.Url = url;
-            existing.ViewedUtc = DateTime.UtcNow;
-        }
-        else
-        {
-            db.RecentlyViewed.Add(new RecentlyViewedItem
-            {
-                EntityKind = kind,
-                Slug = slug,
-                Title = title,
-                Url = url,
-                OwnerKey = user.OwnerKey,
-                ViewedUtc = DateTime.UtcNow
-            });
-        }
-
-        try
-        {
-            await db.SaveChangesAsync(ct);
-        }
-        catch (DbUpdateException)
-        {
-            db.ChangeTracker.Clear();
-            var concurrent = await db.RecentlyViewed.FirstOrDefaultAsync(
+            var existing = await db.RecentlyViewed.FirstOrDefaultAsync(
                 x => x.OwnerKey == user.OwnerKey && x.EntityKind == kind && x.Slug == slug, ct);
-            if (concurrent is not null)
+
+            if (existing is not null)
             {
-                concurrent.Title = title;
-                concurrent.Url = url;
-                concurrent.ViewedUtc = DateTime.UtcNow;
+                existing.Title = title;
+                existing.Url = url;
+                existing.ViewedUtc = DateTime.UtcNow;
+            }
+            else
+            {
+                db.RecentlyViewed.Add(new RecentlyViewedItem
+                {
+                    EntityKind = kind,
+                    Slug = slug,
+                    Title = title,
+                    Url = url,
+                    OwnerKey = user.OwnerKey,
+                    ViewedUtc = DateTime.UtcNow
+                });
+            }
+
+            try
+            {
                 await db.SaveChangesAsync(ct);
             }
-        }
+            catch (DbUpdateException)
+            {
+                db.ChangeTracker.Clear();
+                var concurrent = await db.RecentlyViewed.FirstOrDefaultAsync(
+                    x => x.OwnerKey == user.OwnerKey && x.EntityKind == kind && x.Slug == slug, ct);
+                if (concurrent is not null)
+                {
+                    concurrent.Title = title;
+                    concurrent.Url = url;
+                    concurrent.ViewedUtc = DateTime.UtcNow;
+                    await db.SaveChangesAsync(ct);
+                }
+            }
 
-        var stale = await db.RecentlyViewed
-            .Where(x => x.OwnerKey == user.OwnerKey)
-            .OrderByDescending(x => x.ViewedUtc)
-            .Skip(30)
-            .ToListAsync(ct);
+            var stale = await db.RecentlyViewed
+                .Where(x => x.OwnerKey == user.OwnerKey)
+                .OrderByDescending(x => x.ViewedUtc)
+                .Skip(30)
+                .ToListAsync(ct);
 
-        if (stale.Count > 0)
-        {
-            db.RecentlyViewed.RemoveRange(stale);
-            await db.SaveChangesAsync(ct);
-        }
+            if (stale.Count > 0)
+            {
+                db.RecentlyViewed.RemoveRange(stale);
+                await db.SaveChangesAsync(ct);
+            }
+
+            return true;
+        }, ct);
     }
 
     public async Task ClearRecentlyViewedAsync(CancellationToken ct = default)
     {
         var user = await GetUserAsync(ct);
-        var items = await db.RecentlyViewed.Where(x => x.OwnerKey == user.OwnerKey).ToListAsync(ct);
-        if (items.Count > 0)
+        await WithDbAsync(async db =>
         {
-            db.RecentlyViewed.RemoveRange(items);
-            await db.SaveChangesAsync(ct);
+            var items = await db.RecentlyViewed.Where(x => x.OwnerKey == user.OwnerKey).ToListAsync(ct);
+            if (items.Count > 0)
+            {
+                db.RecentlyViewed.RemoveRange(items);
+                await db.SaveChangesAsync(ct);
+            }
+            return true;
+        }, ct);
+    }
+
+    private async Task<T> WithDbAsync<T>(Func<GrailDbContext, Task<T>> action, CancellationToken ct)
+    {
+        if (_dbFactory is not null)
+        {
+            await using var db = await _dbFactory.CreateDbContextAsync(ct);
+            return await action(db);
+        }
+
+        return await action(_testDb!);
+    }
+
+    private async Task InvalidateBookmarkCacheAsync(string ownerKey, CancellationToken ct)
+    {
+        await _bookmarkCacheGate.WaitAsync(ct);
+        try
+        {
+            _bookmarkedByOwner.Remove(ownerKey);
+        }
+        finally
+        {
+            _bookmarkCacheGate.Release();
         }
     }
 
     private async Task<GrailUserInfo> GetUserAsync(CancellationToken ct)
-        => userContext is not null ? await userContext.GetCurrentUserAsync(ct) : GrailUserInfo.Guest;
+        => _userContext is not null ? await _userContext.GetCurrentUserAsync(ct) : GrailUserInfo.Guest;
 
-    private async Task<int?> ValidateOwnedCollectionIdAsync(string ownerKey, int? collectionId, CancellationToken ct)
+    private static async Task<int?> ValidateOwnedCollectionIdAsync(GrailDbContext db, string ownerKey, int? collectionId, CancellationToken ct)
     {
         if (!collectionId.HasValue)
             return null;
@@ -533,7 +709,7 @@ public sealed class PersonalizationRepository(GrailDbContext db, IGrailUserConte
         return owned ? collectionId.Value : null;
     }
 
-    private async Task<string> GenerateUniqueBookmarkSlugAsync(string ownerKey, EntityKind kind, string title, CancellationToken ct)
+    private static async Task<string> GenerateUniqueBookmarkSlugAsync(GrailDbContext db, string ownerKey, EntityKind kind, string title, CancellationToken ct)
     {
         var chars = title.ToLowerInvariant()
             .Select(c => char.IsLetterOrDigit(c) ? c : '-')

@@ -12,10 +12,13 @@ public sealed class GrailWebFactory : WebApplicationFactory<Program>, IAsyncLife
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseEnvironment("Testing");
         builder.ConfigureAppConfiguration((_, config) =>
         {
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
+                ["DATABASE_URL"] = "",
+                ["DIRECT_URL"] = "",
                 ["ConnectionStrings:GrailDb"] = $"Data Source={_dbPath}",
                 ["Grail:SkipAutoMigrate"] = "false"
             });

@@ -28,7 +28,7 @@ public static class DependencyInjection
             services.AddSingleton<IGrailDatabaseInfo>(
                 new GrailDatabaseInfo(true, "Supabase PostgreSQL", "POSTGRES FTS"));
 
-            services.AddDbContext<GrailDbContext>(options =>
+            services.AddDbContextFactory<GrailDbContext>(options =>
             {
                 options.UseNpgsql(dbSettings.RuntimeConnectionString, b =>
                 {
@@ -36,6 +36,7 @@ public static class DependencyInjection
                     b.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorCodesToAdd: null);
                 });
             });
+            services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<GrailDbContext>>().CreateDbContext());
 
             services.AddScoped<PostgresSearchService>();
             services.AddScoped<ISearchService>(sp => sp.GetRequiredService<PostgresSearchService>());
@@ -47,11 +48,12 @@ public static class DependencyInjection
                 new GrailDatabaseInfo(false, "SQLite", "SQLITE FTS5"));
             services.AddSingleton<SqlitePragmaInterceptor>();
 
-            services.AddDbContext<GrailDbContext>((sp, options) =>
+            services.AddDbContextFactory<GrailDbContext>((sp, options) =>
             {
                 options.UseSqlite(dbSettings.RuntimeConnectionString, b => b.MigrationsAssembly(typeof(GrailDbContext).Assembly.FullName));
                 options.AddInterceptors(sp.GetRequiredService<SqlitePragmaInterceptor>());
             });
+            services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<GrailDbContext>>().CreateDbContext());
 
             services.AddScoped<SqliteFtsSearchService>();
             services.AddScoped<ISearchService>(sp => sp.GetRequiredService<SqliteFtsSearchService>());
@@ -69,8 +71,12 @@ public static class DependencyInjection
         services.AddScoped<IBlueprintRepository, BlueprintRepository>();
         services.AddScoped<IDemonstrationRepository, DemonstrationRepository>();
         services.AddScoped<IProjectTemplateRepository, ProjectTemplateRepository>();
-        services.AddScoped<ISnippetRepository, SnippetRepository>();
-        services.AddScoped<IPersonalizationRepository, PersonalizationRepository>();
+        services.AddScoped<ISnippetRepository>(sp => new SnippetRepository(
+            sp.GetRequiredService<IDbContextFactory<GrailDbContext>>(),
+            sp.GetService<IGrailUserContext>()));
+        services.AddScoped<IPersonalizationRepository>(sp => new PersonalizationRepository(
+            sp.GetRequiredService<IDbContextFactory<GrailDbContext>>(),
+            sp.GetService<IGrailUserContext>()));
 
         services.AddScoped<IForgeService, ForgeService>();
         services.AddSingleton<IMarkdownService, MarkdownService>();
